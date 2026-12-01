@@ -213,6 +213,9 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
         trackEvent("whatsapp_group_click", { source });
         if (source === "site-popup") {
           trackEvent("whatsapp_group_popup_click", { source, destination: "whatsapp_group" });
+          if (typeof window.fbq === "function") {
+            window.fbq("trackCustom", "WhatsAppGroupPopupClick", { placement: "homepage" });
+          }
           localStorage.setItem(GROUP_POPUP_CLICKED_KEY, String(Date.now()));
           hideGroupInvitePopup();
         }
