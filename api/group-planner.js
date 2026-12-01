@@ -7,7 +7,7 @@ const PRIORITIES = new Set(["A","B","C"]);
 const TASK_STATUSES = new Set(["draft","ready","published","skipped","cancelled"]);
 
 export default async function handler(req, res) {
-  if (!isAdmin(req)) return sendJson(res, 401, { error: "Acesso administrativo necessário." });
+  if (!process.env.ADMIN_PASSWORD) return sendJson(res, 503, { error: "Proteção administrativa não configurada neste ambiente." });\n  if (!isAdmin(req)) return sendJson(res, 401, { error: "Acesso administrativo necessário." });
   const db = getSupabase();
   if (!db) return sendJson(res, 503, { error: "Banco de dados indisponível." });
 
