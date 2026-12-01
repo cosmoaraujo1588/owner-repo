@@ -27,7 +27,9 @@
   const SESSION_KEY = "kairos:session";
   const SCARCITY_DEADLINE_KEY = "kairos:scarcity-deadline";
   const PUBLIC_SITE_URL = "https://www.kairosshopping.com.br";
-  const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/HULOSXTZ7JoKi0yhfj5UMJ?s=cl&p=a&mlu=0";
+  const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/HULOSXTZ7JoKi0yhfj5UMJ";
+  const GROUP_POPUP_DISMISSED_KEY = "kairos:group-popup-dismissed-until";
+  const GROUP_POPUP_CLICKED_KEY = "kairos:group-popup-clicked-at";
   const DEFAULT_SETTINGS = window.KAIROS_DEFAULT_SETTINGS || {};
   const SEED_PRODUCTS = Array.isArray(window.KAIROS_SEED_PRODUCTS) ? window.KAIROS_SEED_PRODUCTS : [];
   const DEFAULT_MOBILE_NAV_ITEMS = [
@@ -90,6 +92,7 @@
     leadForm: document.getElementById("leadForm"),
     assistantWidget: document.getElementById("assistantWidget"),
     activityPopup: document.getElementById("activityPopup"),
+    groupInvitePopup: document.getElementById("groupInvitePopup"),
     socialLinks: document.getElementById("socialLinks"),
     footerWhatsapp: document.getElementById("footerWhatsapp"),
     headerWhatsapp: document.getElementById("headerWhatsapp"),
@@ -109,6 +112,7 @@
     trackEvent("page_view", { page: location.pathname || "/" });
     startPresence();
     startActivityPopup();
+    startGroupInvitePopup();
     startRealtimeRefresh();
     window.addEventListener("popstate", openProductFromLocation);
   }
@@ -196,9 +200,20 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       const link = event.target.closest("a[href]");
       if (link) trackLinkAnalytics(link);
 
+      if (event.target.closest("[data-group-popup-close]")) {
+        closeGroupInvitePopup();
+        return;
+      }
+
       const groupLink = event.target.closest("[data-whatsapp-group]");
       if (groupLink) {
         trackEvent("whatsapp_group_click", { source: groupLink.dataset.whatsappGroup || "home" });
+        if (groupLink.dataset.whatsappGroup === "site-popup") {
+          trackEvent("whatsapp_group_popup_click", { source: "site-popup", placement: "homepage" });
+          if (typeof window.fbq === "function") window.fbq("trackCustom", "WhatsAppGroupPopupClick", { placement: "homepage" });
+          localStorage.setItem(GROUP_POPUP_CLICKED_KEY, String(Date.now()));
+          hideGroupInvitePopup();
+        }
         return;
       }
 
@@ -678,6 +693,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
   }
 
   function showActivityPopup() {
+    if (els.groupInvitePopup && !els.groupInvitePopup.hidden) return;
     const products = state.products.filter(isVisible).slice(0, 20);
     if (!products.length || !els.activityPopup) return;
     const product = products[Math.floor(Math.random() * products.length)];
@@ -694,6 +710,49 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     `;
     els.activityPopup.querySelector("button").onclick = () => els.activityPopup.hidden = true;
     setTimeout(() => { if (els.activityPopup) els.activityPopup.hidden = true; }, Math.max(4, Number(state.settings.purchasePopup?.visibleSeconds || 6)) * 1000);
+  }
+
+  function startGroupInvitePopup() {
+    if (!els.groupInvitePopup || !["/", "/index.html"].includes(location.pathname)) return;
+
+    const now = Date.now();
+    const dismissedUntil = Number(localStorage.getItem(GROUP_POPUP_DISMISSED_KEY) || 0);
+    const clickedAt = Number(localStorage.getItem(GROUP_POPUP_CLICKED_KEY) || 0);
+    const clickedRecently = clickedAt && now - clickedAt < 30 * 24 * 60 * 60 * 1000;
+    if (now < dismissedUntil || clickedRecently) return;
+
+    setTimeout(() => {
+      if (document.visibilityState !== "visible") return;
+      showGroupInvitePopup();
+    }, 15000);
+  }
+
+  function showGroupInvitePopup() {
+    if (!els.groupInvitePopup || !els.groupInvitePopup.hidden) return;
+    els.activityPopup && (els.activityPopup.hidden = true);
+    els.groupInvitePopup.hidden = false;
+    document.body.classList.add("group-invite-open");
+    trackEvent("whatsapp_group_popup_view", { source: "site-popup", placement: "homepage" });
+    if (typeof window.fbq === "function") {
+      window.fbq("trackCustom", "WhatsAppGroupPopupView", { placement: "homepage" });
+    }
+    els.groupInvitePopup.querySelector(".group-invite-cta")?.focus();
+  }
+
+  function hideGroupInvitePopup() {
+    if (!els.groupInvitePopup) return;
+    els.groupInvitePopup.hidden = true;
+    document.body.classList.remove("group-invite-open");
+  }
+
+  function closeGroupInvitePopup() {
+    if (!els.groupInvitePopup || els.groupInvitePopup.hidden) return;
+    hideGroupInvitePopup();
+    localStorage.setItem(GROUP_POPUP_DISMISSED_KEY, String(Date.now() + 7 * 24 * 60 * 60 * 1000));
+    trackEvent("whatsapp_group_popup_dismiss", { source: "site-popup" });
+    if (typeof window.fbq === "function") {
+      window.fbq("trackCustom", "WhatsAppGroupPopupDismiss", { placement: "homepage" });
+    }
   }
 
   function startRealtimeRefresh() {
@@ -732,12 +791,13 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       created_at: new Date().toISOString()
     };
     try {
-      await fetch("/api/events", {
+      const response = await fetch("/api/events", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
         keepalive: true
       });
+      if (!response.ok) throw new Error("Event endpoint returned " + response.status);
     } catch {
       const localEvents = readJson("kairos:local-events", []);
       localEvents.push(body);
