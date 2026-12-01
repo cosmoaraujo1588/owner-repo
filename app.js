@@ -866,6 +866,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       bannerVideoUrl: settings.bannerVideoUrl || "",
       bannerMobileVideoUrl: settings.bannerMobileVideoUrl || "",
       banners: Array.isArray(settings.banners) ? settings.banners : [],
+      orderBump: settings.orderBump || {},
       trackingUrl: settings.trackingUrl || "https://app.kaiross.com.br/rastreio",
       promoBar: settings.promoBar || { enabled: true, text: "Frete gratis para todo o Brasil", backgroundColor: "#ff6b00", textColor: "#111827" },
       assistant: settings.assistant || {},
@@ -1072,9 +1073,16 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
   }
 
   function relatedProducts(product) {
-    return state.products
-      .filter((item) => isVisible(item) && item.id !== product.id && categoryKey(item.category) === categoryKey(product.category))
-      .slice(0, 4);
+    const config = state.settings.orderBump || {};
+    if (config.enabled === false || config.disabled?.[product.id]) return [];
+    const visible = (item) => isVisible(item) && String(item.id) !== String(product.id);
+    const ids = Array.isArray(config.links?.[product.id]) ? config.links[product.id] : [];
+    const manual = ids.map((id) => state.products.find((item) => String(item.id) === String(id))).filter(visible);
+    const automatic = config.autoByCategory === false ? [] : state.products.filter((item) =>
+      visible(item) && categoryKey(item.category) === categoryKey(product.category)
+    );
+    const unique = [...manual, ...automatic.filter((item) => !manual.some((picked) => String(picked.id) === String(item.id)))];
+    return unique.slice(0, Math.min(Math.max(Number(config.max) || 3, 1), 6));
   }
 
   function normalizeBanners() {
