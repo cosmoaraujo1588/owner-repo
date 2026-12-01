@@ -95,6 +95,8 @@ export const TRACK_JS = `
   var f=document.getElementById("trackForm"); if(!f) return;
   var input=document.getElementById("trackCode"), msg=document.getElementById("trackMsg"), res=document.getElementById("trackResult"), btn=f.querySelector("button");
   var base=f.dataset.url;
+  input.addEventListener("invalid",function(){input.setCustomValidity("Informe o código de rastreamento para continuar.");say("Informe o código de rastreamento para continuar.",true);});
+  input.addEventListener("input",function(){input.setCustomValidity("");if(input.value.trim())say("");});
   function slug(v){return String(v).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,90)||"produto";}
   function say(t,err){msg.textContent=t||"";msg.className="msg"+(err?" err":"");}
   f.addEventListener("submit",function(e){
