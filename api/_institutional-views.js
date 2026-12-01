@@ -1,3 +1,4 @@
+// Kairos tracking views — validated integration build marker.
 // Corpos HTML das paginas /rastreio e /contato (identidade Kairos). Somente contatos reais vindos das configuracoes.
 const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 
