@@ -797,12 +797,13 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       created_at: new Date().toISOString()
     };
     try {
-      await fetch("/api/events", {
+      const response = await fetch("/api/events", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
         keepalive: true
       });
+      if (!response.ok) throw new Error("Event endpoint unavailable");
     } catch {
       const localEvents = readJson("kairos:local-events", []);
       localEvents.push(body);
