@@ -34,7 +34,7 @@
     <link rel="alternate" hreflang="x-default" href="https://www.kairosshopping.com.br/">
     <meta name="theme-color" content="#ff6b00">
     <link rel="icon" href="./assets/logo-kairos-oficial.png">
-    <link rel="stylesheet" href="./styles.css?v=20260606-fix-catalog">
+    <link rel="stylesheet" href="./styles.css?v=20261201-whatsapp-group-popup">
     <link rel="stylesheet" href="./visual-upgrade.css?v=20260607-safe-visual">
     <link rel="stylesheet" href="./premium-store.css?v=20260613-premium">
     <script type="application/ld+json" id="structuredData">
@@ -331,9 +331,31 @@
     <div class="share-menu" id="shareMenu" hidden></div>
     <div class="activity-popup" id="activityPopup" hidden></div>
 
+    <div class="group-invite-modal" id="groupInvitePopup" hidden>
+      <div class="group-invite-backdrop" data-group-popup-close></div>
+      <section class="group-invite-card" role="dialog" aria-modal="true" aria-labelledby="groupInviteTitle" aria-describedby="groupInviteDescription">
+        <button class="group-invite-close" type="button" data-group-popup-close aria-label="Fechar convite">&times;</button>
+        <div class="group-invite-brand">
+          <img src="./assets/logo-kairos-oficial.png" alt="" width="42" height="42">
+          <span>Kairos Shopping</span>
+        </div>
+        <span class="group-invite-eyebrow">COMUNIDADE OFICIAL</span>
+        <h2 id="groupInviteTitle">Novidades e ofertas direto no WhatsApp</h2>
+        <p id="groupInviteDescription">Participe do grupo da Kairos Shopping para acompanhar produtos em destaque, lançamentos e oportunidades especiais.</p>
+        <ul class="group-invite-benefits">
+          <li>Novidades e produtos selecionados</li>
+          <li>Divulgação de ofertas da loja</li>
+          <li>Links diretos para comprar no site oficial</li>
+        </ul>
+        <a class="group-invite-cta" href="https://chat.whatsapp.com/HULOSXTZ7JoKi0yhfj5UMJ" target="_blank" rel="noopener noreferrer" data-whatsapp-group="site-popup">Entrar no grupo oficial</a>
+        <button class="group-invite-later" type="button" data-group-popup-close>Agora não</button>
+        <small>Participação voluntária. Você pode sair do grupo quando quiser.</small>
+      </section>
+    </div>
+
     <script src="./data/seed-products.js?v=20260606-fix-catalog"></script>
     <script src="./data/settings.js?v=20260606-fix-catalog"></script>
-    <script src="./app.js?v=20260613-premium" defer></script>
+    <script src="./app.js?v=20261201-whatsapp-group-popup" defer></script>
     <script src="./product-description-fix.js?v=20260607-descfix" defer></script>
   </body>
 </html>
