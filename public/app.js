@@ -460,6 +460,22 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
           <p class="installment">${installmentText(product.price)}</p>
           <span class="free-shipping">Frete gratis para todo o Brasil</span>
           <p class="modal-short">${escapeHtml(product.shortDescription || "")}</p>
+          ${related.length ? `
+            <section class="related-products">
+              <h3>Complete sua compra</h3>
+              <p>Produtos relacionados selecionados para complementar sua escolha.</p>
+              <div class="related-grid">
+                ${related.map((item) => `
+                  <button type="button" class="related-card" data-modal-action="cart" data-product-id="${escapeHtml(item.id)}">
+                    <img src="${escapeHtml(item.image || FALLBACK_IMAGE)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'">
+                    <span>${escapeHtml(item.title)}</span>
+                    <strong>${formatCurrency(item.price)}</strong>
+                    <small>Adicionar à sacolinha</small>
+                  </button>
+                `).join("")}
+              </div>
+            </section>
+          ` : ""}
           <div class="modal-actions">
             <button class="primary-button" type="button" data-modal-action="buy" data-product-id="${escapeHtml(product.id)}">Comprar agora</button>
             <button class="cart-button" type="button" data-modal-action="cart" data-product-id="${escapeHtml(product.id)}">${inCart ? "Remover da sacolinha" : "Adicionar a sacolinha"}</button>
@@ -469,20 +485,6 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
           ${accordion("Descricao completa", product.description)}
           ${accordion("Entrega", "Logo apos o pagamento, o pedido sera processado em ate 2 dias uteis. O tempo total de envio geralmente varia entre 3 e 15 dias uteis, dependendo do fornecedor e da sua localidade.")}
           ${accordion("Trocas e devolucoes", state.settings.content?.returns || "Consulte a politica de trocas e devolucoes da loja.")}
-          ${related.length ? `
-            <section class="related-products">
-              <h3>Voce tambem pode gostar</h3>
-              <div class="related-grid">
-                ${related.map((item) => `
-                  <button type="button" class="related-card" data-action="details" data-product-id="${escapeHtml(item.id)}">
-                    <img src="${escapeHtml(item.image || FALLBACK_IMAGE)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'">
-                    <span>${escapeHtml(item.title)}</span>
-                    <strong>${formatCurrency(item.price)}</strong>
-                  </button>
-                `).join("")}
-              </div>
-            </section>
-          ` : ""}
         </div>
       </article>
     `;
@@ -866,6 +868,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       bannerVideoUrl: settings.bannerVideoUrl || "",
       bannerMobileVideoUrl: settings.bannerMobileVideoUrl || "",
       banners: Array.isArray(settings.banners) ? settings.banners : [],
+      orderBump: settings.orderBump || {},
       trackingUrl: settings.trackingUrl || "https://app.kaiross.com.br/rastreio",
       promoBar: settings.promoBar || { enabled: true, text: "Frete gratis para todo o Brasil", backgroundColor: "#ff6b00", textColor: "#111827" },
       assistant: settings.assistant || {},
@@ -1072,9 +1075,20 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
   }
 
   function relatedProducts(product) {
-    return state.products
-      .filter((item) => isVisible(item) && item.id !== product.id && categoryKey(item.category) === categoryKey(product.category))
-      .slice(0, 4);
+    const config = state.settings.orderBump || {};
+    if (config.enabled === false || config.disabled?.[product.id]) return [];
+    const visible = (item) => isVisible(item) && String(item.id) !== String(product.id);
+    const ids = Array.isArray(config.links?.[product.id]) ? config.links[product.id] : [];
+    const manual = ids.map((id) => state.products.find((item) => String(item.id) === String(id))).filter(visible);
+    const sameCategory = state.products.filter((item) =>
+      visible(item) && categoryKey(item.category) === categoryKey(product.category)
+    );
+    const fallback = config.autoByCategory === false ? [] : [
+      ...sameCategory,
+      ...state.products.filter((item) => visible(item) && !sameCategory.some((same) => String(same.id) === String(item.id)))
+    ];
+    const unique = [...manual, ...fallback.filter((item) => !manual.some((picked) => String(picked.id) === String(item.id)))];
+    return unique.slice(0, Math.min(Math.max(Number(config.max) || 3, 1), 6));
   }
 
   function normalizeBanners() {
