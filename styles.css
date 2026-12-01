@@ -749,6 +749,183 @@ img { max-width: 100%; display: block; }
 .product-modal[hidden],
 .activity-popup[hidden] { display: none; }
 
+/* Convite para a comunidade oficial da Kairos Shopping */
+.group-invite-modal[hidden] { display: none !important; }
+
+.group-invite-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.group-invite-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 22, 38, 0.72);
+  backdrop-filter: blur(5px);
+}
+
+.group-invite-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 470px);
+  max-height: min(90vh, 720px);
+  overflow-y: auto;
+  padding: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.28);
+  text-align: center;
+  animation: groupInviteEnter 220ms ease-out;
+}
+
+.group-invite-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  color: #102a43;
+  font-weight: 900;
+  font-size: 1rem;
+}
+
+.group-invite-brand img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.group-invite-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #e85f00;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+}
+
+.group-invite-card h2 {
+  margin: 0 auto 12px;
+  max-width: 360px;
+  color: #102a43;
+  font-size: clamp(1.45rem, 5vw, 1.9rem);
+  line-height: 1.15;
+  font-weight: 950;
+}
+
+.group-invite-card p {
+  margin: 0 auto 18px;
+  max-width: 370px;
+  color: #526274;
+  line-height: 1.55;
+  font-size: 0.96rem;
+}
+
+.group-invite-benefits {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 22px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #f4f7fa;
+  color: #243b53;
+  text-align: left;
+  list-style: none;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.group-invite-benefits li::before {
+  content: "✓";
+  margin-right: 9px;
+  color: #0f8f62;
+  font-weight: 950;
+}
+
+.group-invite-cta {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #18a957;
+  color: #fff;
+  font-weight: 900;
+  text-decoration: none;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.group-invite-cta:hover {
+  background: #128b47;
+  transform: translateY(-1px);
+}
+
+.group-invite-cta:focus-visible,
+.group-invite-later:focus-visible,
+.group-invite-close:focus-visible {
+  outline: 3px solid #ff9d2e;
+  outline-offset: 3px;
+}
+
+.group-invite-later {
+  display: block;
+  margin: 12px auto 14px;
+  padding: 8px 14px;
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.group-invite-card small {
+  display: block;
+  color: #718096;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.group-invite-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+body.group-invite-open { overflow: hidden; }
+
+@keyframes groupInviteEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 480px) {
+  .group-invite-modal { padding: 12px; }
+  .group-invite-card { padding: 26px 20px 22px; border-radius: 18px; }
+  .group-invite-benefits { padding: 14px; font-size: 0.82rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group-invite-card { animation: none; }
+  .group-invite-cta { transition: none; }
+}
+
+
 .product-modal {
   position: fixed;
   inset: 0;
