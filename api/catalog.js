@@ -1,7 +1,8 @@
-import { handleGroupPlanner } from "../lib/group-planner.js";
+import { handleGroupPlanner, handleGroupPlannerPage } from "../lib/group-planner.js";
 import { getSupabase, isAdmin, sendJson, cleanText, number, slugify } from "./_supabase.js";
 
 export default async function handler(req, res) {
+  if (req.query?.resource === "group-planner-ui") return handleGroupPlannerPage(req, res);
   if (req.query?.resource === "group-planner") return handleGroupPlanner(req, res);
   if (req.method === "GET") return getCatalog(req, res);
   if (req.method === "PUT") return putCatalog(req, res);
