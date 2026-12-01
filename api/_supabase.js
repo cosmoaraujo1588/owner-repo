@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import crypto from "node:crypto";
 import WebSocket from "ws";
 
+
 export function getSupabase() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -17,7 +18,7 @@ export function publicConfig() {
     enabled: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY),
     supabaseUrl: process.env.SUPABASE_URL || "",
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY || "",
-    adminProtected: Boolean(process.env.ADMIN_PASSWORD)
+    adminProtected: true
   };
 }
 
@@ -49,17 +50,48 @@ export function slugify(value) {
     .replace(/^-|-$/g, "") || `item-${Date.now()}`;
 }
 
+const TOKEN_TTL_MS = 1000 * 60 * 60 * 12;
+
+// Valores de ambiente: remove espacos/quebras de linha acidentais ao colar na Vercel.
+// Somente as variaveis sao normalizadas; o que a pessoa digita nunca e alterado.
+function envText(name) {
+  return String(process.env[name] ?? "").trim();
+}
+
+export function adminConfigured() {
+  return Boolean(envText("ADMIN_PASSWORD") && envText("ADMIN_SECRET"));
+}
+
+export function adminUsername() {
+  return envText("ADMIN_USER") || "admin";
+}
+
+function safeEqual(a, b) {
+  const left = crypto.createHash("sha256").update(String(a)).digest();
+  const right = crypto.createHash("sha256").update(String(b)).digest();
+  return crypto.timingSafeEqual(left, right);
+}
+
+export function checkAdminCredentials(user, password) {
+  if (!adminConfigured()) return false;
+  // Ambas as comparacoes sempre executam (sem curto-circuito) e em tempo constante.
+  const userOk = safeEqual(user ?? "", adminUsername());
+  const passwordOk = safeEqual(password ?? "", envText("ADMIN_PASSWORD"));
+  return userOk && passwordOk;
+}
+
 export function isAdmin(req) {
-  if (!process.env.ADMIN_PASSWORD) return true;
+  // Falha segura: sem ADMIN_PASSWORD e ADMIN_SECRET o acesso admin fica fechado.
+  if (!adminConfigured()) return false;
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   return verifyToken(token);
 }
 
-export function createToken() {
+export function createToken(ttlMs = TOKEN_TTL_MS) {
   const payload = {
     role: "admin",
-    exp: Date.now() + 1000 * 60 * 60 * 12
+    exp: Date.now() + ttlMs
   };
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const signature = sign(body);
@@ -68,16 +100,20 @@ export function createToken() {
 
 function verifyToken(token) {
   const [body, signature] = String(token || "").split(".");
-  if (!body || !signature || sign(body) !== signature) return false;
+  if (!body || !signature) return false;
+  const expected = Buffer.from(sign(body));
+  const received = Buffer.from(signature);
+  if (expected.length !== received.length || !crypto.timingSafeEqual(expected, received)) return false;
   try {
     const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
-    return payload.role === "admin" && payload.exp > Date.now();
+    return payload.role === "admin" && Number(payload.exp) > Date.now();
   } catch {
     return false;
   }
 }
 
 function sign(body) {
-  const secret = process.env.ADMIN_SECRET || process.env.ADMIN_PASSWORD || "kairos-dev";
+  const secret = process.env.ADMIN_SECRET;
+  if (!secret || !secret.trim()) throw new Error("ADMIN_SECRET nao configurado");
   return crypto.createHmac("sha256", secret).update(body).digest("base64url");
 }
