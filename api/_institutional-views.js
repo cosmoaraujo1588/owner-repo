@@ -17,10 +17,10 @@ export function trackingBody({ trackingUrl }) {
   <span class="chip">${icon("truck")} Entrega Kairos Shopping</span>
   <h1>Acompanhe seu pedido</h1>
   <p class="lead">Seu pedido está a caminho! Informe seu código de rastreamento e acompanhe as atualizações da entrega diretamente pela Kairos Shopping.</p>
-  <form id="trackForm" class="track-form" novalidate data-url="${esc(trackingUrl)}">
+  <form id="trackForm" class="track-form" data-url="${esc(trackingUrl)}">
     <label for="trackCode">Código de rastreamento</label>
     <div class="track-row">
-      <span class="field">${icon("box")}<input id="trackCode" name="codigo" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="Ex.: BR123456789XX" aria-describedby="trackMsg"></span>
+      <span class="field">${icon("box")}<input id="trackCode" name="codigo" type="text" required inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="Ex.: BR123456789XX" aria-describedby="trackMsg"></span>
       <button type="submit" class="btn">${icon("search")} Rastrear pedido</button>
     </div>
     <p id="trackMsg" class="msg" role="status" aria-live="polite"></p>
