@@ -59,13 +59,23 @@
     bannerTimer: null,
     bannerIndex: 0,
     reviewTimer: null,
-    countdownTimer: null
+    countdownTimer: null,
+    heroTimer: null,
+    heroIndex: 0,
+    heroCount: 0
   };
 
   const els = {
     promoBar: document.getElementById("promoBar"),
     footerPromoBar: document.getElementById("footerPromoBar"),
     heroCarousel: document.getElementById("heroCarousel"),
+    heroStage: document.getElementById("heroStage"),
+    heroSide: document.getElementById("heroSide"),
+    siteHeader: document.getElementById("siteHeader"),
+    menuToggle: document.getElementById("menuToggle"),
+    deptButton: document.getElementById("deptButton"),
+    deptMenu: document.getElementById("deptMenu"),
+    deptLinks: document.getElementById("deptLinks"),
     categoryRail: document.getElementById("categoryRail"),
     subcategoryRail: document.getElementById("subcategoryRail"),
     bestSellerGrid: document.getElementById("bestSellerGrid"),
@@ -151,6 +161,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     els.searchForm?.addEventListener("submit", (event) => {
       event.preventDefault();
       state.search = (els.searchInput?.value || "").trim();
+      searchAllDepartments();
       trackEvent("search", { query: state.search });
       if (state.search) trackPixel("Search", { search_string: state.search });
       resetCatalogPagination();
@@ -161,6 +172,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
 
     els.searchInput?.addEventListener("input", () => {
       state.search = (els.searchInput.value || "").trim();
+      searchAllDepartments();
       resetCatalogPagination();
       renderSearchSuggestions();
       renderProducts();
@@ -220,14 +232,49 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
         return;
       }
 
+      const heroNav = event.target.closest("[data-hero-nav]");
+      if (heroNav && state.heroCount) {
+        setHeroSlide((state.heroIndex + Number(heroNav.dataset.heroNav) + state.heroCount) % state.heroCount);
+        if (state.heroTimer) clearInterval(state.heroTimer);
+        return;
+      }
+
+      const heroThumb = event.target.closest("[data-hero-index]");
+      if (heroThumb) {
+        setHeroSlide(Number(heroThumb.dataset.heroIndex));
+        if (state.heroTimer) clearInterval(state.heroTimer);
+        return;
+      }
+
+      const dept = event.target.closest("[data-dept]");
+      if (dept) {
+        const label = dept.dataset.dept;
+        selectCategory(label, dept.dataset.sub || "");
+        return;
+      }
+
+      if (event.target.closest("#deptButton, #menuToggle")) {
+        toggleDepartments();
+        return;
+      }
+      if (els.deptMenu && !els.deptMenu.hidden && !event.target.closest(".dept-trigger")) closeDepartments();
+
       const button = event.target.closest("[data-action]");
       if (!button) return;
+      if (button.tagName === "A" && !(event.metaKey || event.ctrlKey || event.shiftKey || event.button === 1)) event.preventDefault();
+      else if (button.tagName === "A") return;
       const id = button.dataset.productId;
       if (button.dataset.action === "details") openProduct(id);
       if (button.dataset.action === "buy") buyProduct(id);
       if (button.dataset.action === "cart") toggleCart(id);
       if (button.dataset.action === "share") shareProduct(id);
       if (button.dataset.action === "favorite") toggleFavorite(id);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      if (els.productModal && !els.productModal.hidden) closeModal();
+      closeDepartments();
     });
 
     els.trackingForm?.addEventListener("submit", (event) => {
@@ -252,8 +299,19 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     });
   }
 
+  function searchAllDepartments() {
+    if (!state.search || state.categoryKey === "todos") return;
+    state.category = "Todos";
+    state.categoryKey = "todos";
+    state.subcategory = "Todas";
+    state.subcategoryKey = "todas";
+    renderCategories();
+  }
+
   function renderAll() {
     applySettings();
+    renderDepartments();
+    renderHero();
     renderBanners();
     renderCategories();
     renderProducts();
@@ -358,10 +416,169 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     }).join("");
   }
 
+  function renderHero() {
+    if (!els.heroStage) return;
+    const hasBanners = normalizeBanners().length > 0;
+    els.heroStage.hidden = hasBanners;
+    const visible = state.products.filter(isVisible).filter((item) => item.image && item.image !== FALLBACK_IMAGE);
+    const pool = [...visible.filter((item) => item.featured && item.bestSeller), ...visible.filter((item) => item.featured), ...visible];
+    const seenCategories = new Set();
+    const picks = [];
+    pool.forEach((item) => {
+      if (picks.length >= 5 || picks.includes(item)) return;
+      const key = categoryKey(item.category);
+      if (seenCategories.has(key)) return;
+      seenCategories.add(key);
+      picks.push(item);
+    });
+    renderHeroSide(visible, picks);
+    if (state.heroTimer) clearInterval(state.heroTimer);
+    if (hasBanners || !picks.length) {
+      els.heroStage.innerHTML = "";
+      return;
+    }
+    state.heroIndex = Math.min(state.heroIndex, picks.length - 1);
+    els.heroStage.innerHTML = `
+      ${picks.map((product, index) => {
+        const discount = getDiscount(product);
+        const id = escapeHtml(product.id);
+        const href = `/produto/${encodeURIComponent(product.slug)}`;
+        const badge = badgeInfo(product);
+        return `
+          <article class="stage-slide ${index === state.heroIndex ? "active" : ""}" data-hero-slide="${index}">
+            <div class="stage-copy">
+              <span class="stage-tag">${escapeHtml(badge ? badge.text : displayName(product.category))}</span>
+              <h2>${escapeHtml(product.title)}</h2>
+              <div class="price-row"><strong>${formatCurrency(product.price)}</strong>${product.oldPrice && discount ? `<del>${formatCurrency(product.oldPrice)}</del><span class="off">${discount}% OFF</span>` : ""}</div>
+              <span class="installment">${installmentText(product.price)} · Frete grátis</span>
+              <a class="btn btn-primary" href="${href}" data-action="details" data-product-id="${id}">Ver oferta ${icon("arrow")}</a>
+            </div>
+            <a class="stage-photo" href="${href}" data-action="details" data-product-id="${id}" aria-label="${escapeHtml(product.title)}"><img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.title)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></a>
+          </article>`;
+      }).join("")}
+      ${picks.length > 1 ? `
+        <button type="button" class="stage-nav prev" data-hero-nav="-1" aria-label="Anterior">${icon("chev")}</button>
+        <button type="button" class="stage-nav next" data-hero-nav="1" aria-label="Próximo">${icon("chev")}</button>
+        <div class="stage-dots" role="tablist" aria-label="Produtos em destaque">
+          ${picks.map((product, index) => `<button type="button" role="tab" class="${index === state.heroIndex ? "active" : ""}" data-hero-index="${index}" aria-selected="${index === state.heroIndex}" aria-label="${escapeHtml(shortTitle(product.title))}"></button>`).join("")}
+        </div>` : ""}
+    `;
+    state.heroCount = picks.length;
+    if (picks.length > 1) {
+      state.heroTimer = setInterval(() => setHeroSlide((state.heroIndex + 1) % picks.length), 6000);
+    }
+  }
+
+  function renderHeroSide(visible, picks) {
+    if (!els.heroSide) return;
+    const used = new Set(picks.slice(0, 1).map((item) => item.id));
+    const best = visible.find((item) => item.bestSeller && !used.has(item.id));
+    if (best) used.add(best.id);
+    const flash = visible.find((item) => item.flashOffer && !used.has(item.id)) || visible.find((item) => !used.has(item.id) && item !== best);
+    const tiles = [
+      best && { product: best, label: "Mais vendido" },
+      flash && { product: flash, label: "Oferta relâmpago" }
+    ].filter(Boolean);
+    els.heroSide.innerHTML = tiles.map(({ product, label }) => {
+      const discount = getDiscount(product);
+      const id = escapeHtml(product.id);
+      return `
+        <a class="side-tile" href="/produto/${encodeURIComponent(product.slug)}" data-action="details" data-product-id="${id}">
+          <div class="side-info">
+            <span class="side-label">${label}</span>
+            <h3>${escapeHtml(product.title)}</h3>
+            <div class="price-row"><strong>${formatCurrency(product.price)}</strong>${discount ? `<span class="off">${discount}% OFF</span>` : ""}</div>
+            <span class="pc-ship">Frete grátis</span>
+          </div>
+          <img src="${escapeHtml(product.image)}" alt="" loading="lazy" decoding="async">
+        </a>`;
+    }).join("");
+  }
+
+  function setHeroSlide(index) {
+    state.heroIndex = index;
+    els.heroStage?.querySelectorAll("[data-hero-slide]").forEach((node) => node.classList.toggle("active", Number(node.dataset.heroSlide) === index));
+    els.heroStage?.querySelectorAll("[data-hero-index]").forEach((node) => {
+      const on = Number(node.dataset.heroIndex) === index;
+      node.classList.toggle("active", on);
+      node.setAttribute("aria-selected", String(on));
+    });
+  }
+
+  function selectCategory(label, sub) {
+    state.category = label || "Todos";
+    state.categoryKey = categoryKey(state.category);
+    state.subcategory = sub || "Todas";
+    state.subcategoryKey = sub ? categoryKey(sub) : "todas";
+    state.search = "";
+    if (els.searchInput) els.searchInput.value = "";
+    resetCatalogPagination();
+    trackEvent("category_filter", { category: state.category, subcategory: state.subcategory });
+    closeDepartments();
+    renderCategories();
+    renderProducts();
+    document.getElementById("produtos")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function departmentData() {
+    const visible = state.products.filter(isVisible);
+    const map = new Map();
+    visible.forEach((product) => {
+      const key = categoryKey(product.category);
+      if (!map.has(key)) map.set(key, { label: product.category, count: 0, subs: new Map() });
+      const entry = map.get(key);
+      entry.count += 1;
+      if (product.subcategory) entry.subs.set(product.subcategory, (entry.subs.get(product.subcategory) || 0) + 1);
+    });
+    return Array.from(map.values()).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "pt-BR"));
+  }
+
+  function renderDepartments() {
+    const departments = departmentData();
+    if (els.deptLinks) {
+      els.deptLinks.innerHTML = departments.slice(0, 6).map((entry) => `<button type="button" data-dept="${escapeHtml(entry.label)}">${escapeHtml(displayName(entry.label))}</button>`).join("");
+    }
+    if (els.deptMenu) {
+      els.deptMenu.innerHTML = `
+        <div class="dept-grid">
+          ${departments.map((entry) => `
+            <div class="dept-col">
+              <button type="button" class="dept-title" data-dept="${escapeHtml(entry.label)}">${escapeHtml(displayName(entry.label))} <small>${formatNumber(entry.count)}</small></button>
+              ${Array.from(entry.subs.keys()).slice(0, 5).map((sub) => `<button type="button" class="dept-sub" data-dept="${escapeHtml(entry.label)}" data-sub="${escapeHtml(sub)}">${escapeHtml(sub)}</button>`).join("")}
+            </div>`).join("")}
+        </div>
+        <button type="button" class="dept-all" data-dept="Todos">Ver todos os produtos ${icon("arrow")}</button>
+      `;
+    }
+  }
+
+  function toggleDepartments(force) {
+    const open = typeof force === "boolean" ? force : els.deptMenu?.hidden;
+    if (els.deptMenu) els.deptMenu.hidden = !open;
+    els.deptButton?.setAttribute("aria-expanded", String(Boolean(open)));
+    els.menuToggle?.setAttribute("aria-expanded", String(Boolean(open)));
+    els.siteHeader?.classList.toggle("nav-open", Boolean(open));
+    if (open && els.siteHeader) {
+      const main = els.siteHeader.querySelector(".header-main");
+      els.siteHeader.style.setProperty("--hdr", `${Math.round(main.getBoundingClientRect().bottom)}px`);
+    }
+  }
+
+  function closeDepartments() {
+    toggleDepartments(false);
+  }
+
   function renderBanners() {
     if (!els.heroCarousel) return;
     const banners = normalizeBanners();
-    if (!banners.length) return;
+    if (state.bannerTimer) clearInterval(state.bannerTimer);
+    if (!banners.length) {
+      els.heroCarousel.hidden = true;
+      els.heroCarousel.innerHTML = "";
+      return;
+    }
+    els.heroCarousel.hidden = false;
+    state.bannerIndex = Math.min(state.bannerIndex, banners.length - 1);
     els.heroCarousel.innerHTML = banners.map((banner, index) => {
       const desktop = banner.desktopImage || banner.image || state.settings.bannerUrl;
       const mobile = banner.mobileImage || desktop;
@@ -369,26 +586,41 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       const mobileVideo = banner.mobileVideoUrl || desktopVideo || state.settings.bannerMobileVideoUrl || "";
       const href = banner.link || banner.buttonLink || "#produtos";
       return `
-        <a class="hero-slide ${index === state.bannerIndex ? "active" : ""}" href="${escapeHtml(href)}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>
+        <a class="banner-slide ${index === state.bannerIndex ? "active" : ""}" href="${escapeHtml(href)}" ${/^https?:/i.test(href) ? 'target="_blank" rel="noopener"' : ""}>
           ${desktopVideo || mobileVideo ? bannerVideoMarkup(desktopVideo, mobileVideo, desktop, banner.title) : `
             <picture>
               <source media="(max-width: 640px)" srcset="${escapeHtml(mobile)}">
-              <img src="${escapeHtml(desktop)}" alt="${escapeHtml(banner.title || "Banner Kairos Shopping")}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} onerror="this.onerror=null;this.src='./assets/banner-kairos-claro-1.png'">
+              <img src="${escapeHtml(desktop)}" alt="${escapeHtml(banner.title || "Campanha Kairos Shopping")}" loading="lazy">
             </picture>
           `}
         </a>
       `;
     }).join("");
-
-    if (state.bannerTimer) clearInterval(state.bannerTimer);
     if (banners.length > 1) {
       state.bannerTimer = setInterval(() => {
         state.bannerIndex = (state.bannerIndex + 1) % banners.length;
-        els.heroCarousel.querySelectorAll(".hero-slide").forEach((slide, index) => {
+        els.heroCarousel.querySelectorAll(".banner-slide").forEach((slide, index) => {
           slide.classList.toggle("active", index === state.bannerIndex);
         });
-      }, 5000);
+      }, 6000);
     }
+  }
+
+  function displayName(label) {
+    const text = String(label || "");
+    return text.length > 3 && text === text.toUpperCase() ? text.charAt(0) + text.slice(1).toLowerCase() : text;
+  }
+
+  function icon(name) {
+    return `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  }
+
+  function badgeInfo(product) {
+    if (product.bestSeller) return { text: "Mais vendido", cls: "b-best" };
+    const tag = String(product.tag || "").replace(/[^\p{L}\p{N}\s%$.,-]/gu, "").trim();
+    if (product.flashOffer) return { text: "Oferta relâmpago", cls: "b-flash" };
+    if (tag && !/frete/i.test(tag)) return { text: tag.slice(0, 28), cls: "b-flash" };
+    return null;
   }
 
   function bannerVideoMarkup(desktopVideo, mobileVideo, poster, title) {
@@ -414,7 +646,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     if (!product) return;
     if (!options.keepUrl) {
       const url = productUrl(product);
-      history.pushState({ productId: product.id }, "", url);
+      try { history.pushState({ productId: product.id }, "", new URL(url, location.href).pathname); } catch { /* shortcut: URL nao atualizada se o navegador bloquear */ }
       applyProductSeo(product);
     }
     if (!options.silent) {
@@ -1211,7 +1443,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     });
     const categories = [
       { label: "Todos", key: "todos", count: visible.length },
-      ...Array.from(merged.values()).sort((a, b) => (b.count || 0) - (a.count || 0) || a.label.localeCompare(b.label, "pt-BR"))
+      ...Array.from(merged.values()).filter((entry) => entry.count > 0).sort((a, b) => (b.count || 0) - (a.count || 0) || a.label.localeCompare(b.label, "pt-BR"))
     ];
     els.categoryRail.innerHTML = categories.map((category) => `
       <button class="category-chip ${state.categoryKey === category.key ? "active" : ""}" type="button" data-category="${escapeHtml(category.label)}" data-category-key="${escapeHtml(category.key)}">
@@ -1293,9 +1525,9 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     const videos = visible.filter((item) => item.videoUrl).slice(0, 8);
     const catalog = sortProducts(filterProducts(visible));
     const pagedCatalog = paginateProducts(catalog);
-    const bestSection = els.bestSellerGrid?.closest(".section-block");
-    const flashSection = els.flashGrid?.closest(".section-block");
-    const videoSection = els.videoGrid?.closest(".section-block");
+    const bestSection = els.bestSellerGrid?.closest(".block");
+    const flashSection = els.flashGrid?.closest(".block");
+    const videoSection = els.videoGrid?.closest(".block");
     renderGrid(els.bestSellerGrid, best.length ? best : visible.slice(0, 8), "Novos produtos serao destacados em breve.");
     renderGrid(els.flashGrid, flash, "");
     renderGrid(els.videoGrid, videos, "Videos serao exibidos aqui quando cadastrados no painel.");
@@ -1316,37 +1548,32 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     const favorite = state.favorites.includes(product.id);
     const inCart = state.cart.includes(product.id);
     const storefront = storefrontConfig();
-    const showBadges = storefront.showCardBadge !== false;
-    const showRating = storefront.showCardRating !== false;
-    const showDescription = storefront.showCardDescription !== false;
+    const badge = storefront.showCardBadge !== false ? badgeInfo(product) : null;
+    const href = `/produto/${encodeURIComponent(product.slug || slugify(product.title))}`;
+    const id = escapeHtml(product.id);
     return `
-      <article class="product-card" data-product-id="${escapeHtml(product.id)}">
-        <div class="product-image-wrap">
-          <img src="${escapeHtml(product.image || FALLBACK_IMAGE)}" alt="${escapeHtml(product.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'">
-          <button class="icon-button favorite ${favorite ? "active" : ""}" type="button" data-action="favorite" data-product-id="${escapeHtml(product.id)}" aria-label="Favoritar produto">&#9825;</button>
-          ${showBadges ? `<div class="badges">
-            ${product.videoUrl ? "<span>Video disponivel</span>" : ""}
-            ${discount ? `<span>${discount}% OFF</span>` : ""}
-            ${product.tag ? `<span>${escapeHtml(product.tag)}</span>` : ""}
-          </div>` : ""}
-        </div>
-        <div class="product-info">
-          <span class="product-category">${escapeHtml(product.category)}</span>
-          <h3>${escapeHtml(product.title)}</h3>
-          ${showDescription ? `<p>${escapeHtml(product.shortDescription || product.description || "").slice(0, 120)}</p>` : ""}
-          ${showRating ? `<div class="rating">${stars(product.reviewRating)} <span>${formatNumber(product.reviewCount)} avaliacoes</span></div>` : ""}
+      <article class="product-card" data-product-id="${id}">
+        <a class="pc-media" href="${href}" data-action="details" data-product-id="${id}" aria-label="${escapeHtml(product.title)}">
+          <img src="${escapeHtml(product.image || FALLBACK_IMAGE)}" alt="${escapeHtml(product.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'">
+          ${badge ? `<span class="pc-badge ${badge.cls}">${escapeHtml(badge.text)}</span>` : ""}
+          ${product.videoUrl ? `<span class="pc-video">${icon("play")}Vídeo</span>` : ""}
+        </a>
+        <button class="pc-fav ${favorite ? "active" : ""}" type="button" data-action="favorite" data-product-id="${id}" aria-label="${favorite ? "Remover dos favoritos" : "Favoritar"}" aria-pressed="${favorite}">${icon("heart")}</button>
+        <div class="pc-body">
+          <span class="pc-cat">${escapeHtml(displayName(product.subcategory || product.category))}</span>
+          <h3><a href="${href}" data-action="details" data-product-id="${id}">${escapeHtml(product.title)}</a></h3>
+          ${storefront.showCardRating !== false && product.reviewCount > 0 ? `<div class="rating">${stars(product.reviewRating)}<span>${formatNumber(product.reviewCount)}</span></div>` : ""}
           <div class="price-row">
             <strong>${formatCurrency(product.price)}</strong>
-            ${product.oldPrice ? `<del>${formatCurrency(product.oldPrice)}</del>` : ""}
+            ${product.oldPrice && discount ? `<del>${formatCurrency(product.oldPrice)}</del><span class="off">${discount}% OFF</span>` : ""}
           </div>
           <span class="installment">${installmentText(product.price)}</span>
-          <span class="free-shipping">Frete gratis</span>
-          <div class="product-actions">
-            <button type="button" class="secondary-button compact" data-action="details" data-product-id="${escapeHtml(product.id)}">Ver detalhes</button>
-            <button type="button" class="primary-button compact" data-action="buy" data-product-id="${escapeHtml(product.id)}">Comprar agora</button>
+          <span class="pc-ship">Frete grátis</span>
+          <div class="pc-actions">
+            <button type="button" class="btn btn-primary" data-action="buy" data-product-id="${id}">Comprar agora</button>
+            <button type="button" class="btn-icon ${inCart ? "active" : ""}" data-action="cart" data-product-id="${id}" aria-label="${inCart ? "Remover da sacolinha" : "Adicionar à sacolinha"}" title="${inCart ? "Na sacolinha" : "Adicionar à sacolinha"}">${icon("bag")}</button>
+            <button type="button" class="btn-icon" data-action="share" data-product-id="${id}" aria-label="Compartilhar produto" title="Compartilhar">${icon("share")}</button>
           </div>
-          <button type="button" class="cart-button compact" data-action="cart" data-product-id="${escapeHtml(product.id)}">${inCart ? "Na sacolinha" : "Adicionar a sacolinha"}</button>
-          <button type="button" class="share-link" data-action="share" data-product-id="${escapeHtml(product.id)}">Compartilhar produto</button>
         </div>
       </article>
     `;
@@ -1479,13 +1706,9 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
 
   function categoryIcon(category) {
     const text = normalizeTerm(category);
-    if (text.includes("eletr")) return "&#128241;";
-    if (text.includes("roup") || text.includes("moda")) return "&#128085;";
-    if (text.includes("util") || text.includes("casa")) return "&#127968;";
-    if (text.includes("brinqu") || text.includes("infantil")) return "&#129528;";
-    if (text.includes("auto")) return "&#128663;";
-    if (text.includes("promo") || text.includes("oferta")) return "&#9889;";
-    return "&#128717;";
+    const rules = [["eletr", "phone"], ["roup|moda", "shirt"], ["util|casa", "home"], ["brinqu|infantil", "toy"], ["auto", "car"], ["promo|oferta", "bolt"], ["belez|cuidad|manicure", "sparkle"], ["saude|bem", "heart"], ["copa|evento", "trophy"], ["sazon", "gift"]];
+    const hit = rules.find(([pattern]) => new RegExp(pattern).test(text));
+    return icon(hit ? hit[1] : "tag");
   }
 
   function stars(value) {
