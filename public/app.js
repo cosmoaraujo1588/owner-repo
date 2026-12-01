@@ -460,6 +460,22 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
           <p class="installment">${installmentText(product.price)}</p>
           <span class="free-shipping">Frete gratis para todo o Brasil</span>
           <p class="modal-short">${escapeHtml(product.shortDescription || "")}</p>
+          ${related.length ? `
+            <section class="related-products">
+              <h3>Complete sua compra</h3>
+              <p>Produtos relacionados selecionados para complementar sua escolha.</p>
+              <div class="related-grid">
+                ${related.map((item) => `
+                  <button type="button" class="related-card" data-modal-action="cart" data-product-id="${escapeHtml(item.id)}">
+                    <img src="${escapeHtml(item.image || FALLBACK_IMAGE)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'">
+                    <span>${escapeHtml(item.title)}</span>
+                    <strong>${formatCurrency(item.price)}</strong>
+                    <small>Adicionar à sacolinha</small>
+                  </button>
+                `).join("")}
+              </div>
+            </section>
+          ` : ""}
           <div class="modal-actions">
             <button class="primary-button" type="button" data-modal-action="buy" data-product-id="${escapeHtml(product.id)}">Comprar agora</button>
             <button class="cart-button" type="button" data-modal-action="cart" data-product-id="${escapeHtml(product.id)}">${inCart ? "Remover da sacolinha" : "Adicionar a sacolinha"}</button>
@@ -469,20 +485,6 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
           ${accordion("Descricao completa", product.description)}
           ${accordion("Entrega", "Logo apos o pagamento, o pedido sera processado em ate 2 dias uteis. O tempo total de envio geralmente varia entre 3 e 15 dias uteis, dependendo do fornecedor e da sua localidade.")}
           ${accordion("Trocas e devolucoes", state.settings.content?.returns || "Consulte a politica de trocas e devolucoes da loja.")}
-          ${related.length ? `
-            <section class="related-products">
-              <h3>Voce tambem pode gostar</h3>
-              <div class="related-grid">
-                ${related.map((item) => `
-                  <button type="button" class="related-card" data-action="details" data-product-id="${escapeHtml(item.id)}">
-                    <img src="${escapeHtml(item.image || FALLBACK_IMAGE)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'">
-                    <span>${escapeHtml(item.title)}</span>
-                    <strong>${formatCurrency(item.price)}</strong>
-                  </button>
-                `).join("")}
-              </div>
-            </section>
-          ` : ""}
         </div>
       </article>
     `;
