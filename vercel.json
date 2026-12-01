@@ -102,6 +102,10 @@
   ],
   "rewrites": [
     {
+      "source": "/grupos",
+      "destination": "/grupos.html"
+    },
+    {
       "source": "/produto/:slug",
       "destination": "/api/product-page?slug=:slug"
     },
