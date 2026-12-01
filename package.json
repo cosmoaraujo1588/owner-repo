@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": "20.x"
+    "node": "24.x"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
@@ -13,6 +13,7 @@
   "scripts": {
     "dev": "vercel dev",
     "build": "echo Kairos static build ready",
-    "start": "vercel dev"
+    "start": "vercel dev",
+    "test": "node --test tests/auth.test.mjs"
   }
 }
