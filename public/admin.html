@@ -6,8 +6,8 @@
     <title>Painel Administrativo | Kairos Shopping</title>
     <meta name="robots" content="noindex,nofollow">
     <link rel="icon" href="./assets/logo-kairos-oficial.png">
-    <link rel="stylesheet" href="./styles.css?v=20260605-sync-grid">
-    <link rel="stylesheet" href="./admin-rebuild.css?v=20261114-admin-visual">
+    <link rel="stylesheet" href="./styles.css?v=20261118-carousel">
+    <link rel="stylesheet" href="./admin-advanced-theme.css?v=20261201-full-admin">
     <style>
       .admin-locked .admin-shell { visibility: hidden; }
       .admin-login {
@@ -64,15 +64,27 @@
           <span>Painel Kairos</span>
         </a>
         <nav class="admin-nav" id="adminNav">
+          <span class="nav-group">1. Visao geral</span>
           <button class="active" data-section="dashboard" type="button">Dashboard</button>
-          <button data-section="reports" type="button">Relatorios em Tempo Real</button>
           <button data-section="leads" type="button">Leads</button>
+          <span class="nav-group">2. Produtos e catalogo</span>
           <button data-section="products" type="button">Produtos</button>
           <button data-section="categories" type="button">Categorias</button>
+          <span class="nav-group">3. Associacoes comerciais</span>
+          <button data-section="associations" type="button">Associações de Produtos</button>
+          <span class="nav-group">4. Visitantes em tempo real</span>
+          <button data-section="live" type="button">Visitantes ao vivo</button>
+          <span class="nav-group">5. Desempenho e conversao</span>
+          <button data-section="performance" type="button">Desempenho e conversao</button>
+          <button data-section="reports" type="button">Relatorios em Tempo Real</button>
+          <span class="nav-group">6. Marketing e campanhas</span>
           <button data-section="banners" type="button">Banners</button>
-          <button data-section="reviews" type="button">Avaliacoes</button>
-          <button data-section="content" type="button">Paginas Institucionais</button>
+          <button data-section="conversion" type="button">Conversao e Campanhas</button>
           <button data-section="marketing" type="button">Marketing e Trafego Pago</button>
+          <span class="nav-group">7. Conteudo e SEO</span>
+          <button data-section="content" type="button">Paginas Institucionais</button>
+          <button data-section="reviews" type="button">Avaliacoes</button>
+          <span class="nav-group">8. Configuracoes</span>
           <button data-section="settings" type="button">Configuracoes da Loja</button>
         </nav>
       </aside>
@@ -86,7 +98,7 @@
           <div class="admin-actions">
             <button class="secondary-button compact admin-menu-toggle" type="button" id="adminMenuToggle">Menu</button>
             <a class="secondary-button compact" href="/grupos">Central de Grupos</a>
-            <a class="secondary-button compact" href="./index.html" target="_blank">Abrir loja</a>
+            <a class="secondary-button compact" href="/" target="_blank">Abrir loja</a>
             <button class="secondary-button compact" type="button" id="adminLogout">Sair</button>
             <button class="primary-button compact" type="button" id="saveAllButton">Salvar tudo</button>
           </div>
@@ -110,6 +122,8 @@
           </div>
         </section>
 
+        <section class="admin-section" id="section-live"><div class="admin-card" id="liveRoot"><p class="admin-hint">Abra esta area para carregar os visitantes ao vivo.</p></div></section>
+        <section class="admin-section" id="section-performance"><div class="admin-card" id="perfRoot"><p class="admin-hint">Abra esta area para carregar o desempenho.</p></div></section>
         <section class="admin-section" id="section-reports">
           <div class="admin-card">
             <div class="catalog-toolbar">
@@ -170,6 +184,7 @@
           <div class="admin-grid">
             <form class="admin-card form-grid" id="productForm">
               <input type="hidden" name="id">
+              <input type="hidden" name="galleryJson">
               <label class="full">Nome do produto<input name="title" required></label>
               <label>Categoria<input name="category" list="categoryOptions" required></label>
               <label>Subcategoria<input name="subcategory" list="subcategoryOptions"></label>
@@ -186,6 +201,14 @@
               <label>Miniatura do video<input name="videoThumb" type="url"></label>
               <label>Avaliacao<input name="reviewRating" type="number" min="1" max="5" step="0.5" value="5"></label>
               <label>Qtd. avaliacoes<input name="reviewCount" type="number" min="0" value="120"></label>
+              <div class="full comp-box" id="prodComp">
+                <h3>Produtos complementares</h3>
+                <p class="admin-hint">Ate 3 produtos sugeridos no carrinho quando este produto for adicionado. Compartilha os dados da tela "Associações de Produtos".</p>
+                <label class="bump-check"><input type="checkbox" id="compEnabled" checked> Recomendacoes ativas para este produto</label>
+                <div id="compSelected"></div>
+                <input type="search" id="compSearch" placeholder="Pesquisar produto cadastrado para adicionar..." autocomplete="off">
+                <div class="assoc-results" id="compResults"></div>
+              </div>
               <label><input name="featured" type="checkbox" checked> Produto em destaque</label>
               <label><input name="bestSeller" type="checkbox"> Mais vendido</label>
               <label><input name="flashOffer" type="checkbox"> Oferta relampago</label>
@@ -267,6 +290,10 @@
             <label class="full">Carrossel: video mobile - upload<input name="carouselMobileVideoFile" type="file" accept="video/*"></label>
             <label>Carrossel: link<input name="carouselLink"></label>
             <label>Ordem<input name="carouselOrder" type="number" value="1"></label>
+            <label class="full">Texto alternativo (acessibilidade/SEO)<input name="carouselAlt" maxlength="140"></label>
+            <label>Exibir a partir de<input name="carouselStart" type="datetime-local"></label>
+            <label>Exibir ate<input name="carouselEnd" type="datetime-local"></label>
+            <div class="full banner-preview" id="bannerPreview" hidden><img alt="Previa do banner"></div>
             <label><input name="carouselActive" type="checkbox" checked> Banner ativo no carrossel</label>
             <label>Barra promocional<input name="promoText"></label>
             <label>Cor da barra<input name="promoColor" type="color" value="#ff6b00"></label>
@@ -317,6 +344,59 @@
               <button class="primary-button" type="submit">Salvar paginas</button>
             </div>
           </form>
+        </section>
+
+        <section class="admin-section" id="section-associations">
+          <div class="admin-card assoc-grid">
+            <div>
+              <h2>1. Produto principal</h2>
+              <input id="assocSearchMain" type="search" placeholder="Pesquisar produto cadastrado..." autocomplete="off">
+              <div class="assoc-results" id="assocMainResults"></div>
+            </div>
+            <div id="assocEditor">
+              <h2>2. Produtos complementares</h2>
+              <p class="admin-hint">Selecione um produto principal ao lado.</p>
+            </div>
+          </div>
+          <div class="admin-card">
+            <h2>Associações cadastradas</h2>
+            <div class="admin-list" id="assocOverview"></div>
+          </div>
+        </section>
+
+        <section class="admin-section" id="section-conversion">
+          <form class="admin-card form-grid" id="conversionForm">
+            <h2 class="full">Prova social (popup)</h2>
+            <p class="full admin-hint">Mostra destaques reais do catalogo (Mais vendido / Oferta relampago). Nao informa compradores, cidades nem vendas inventadas.</p>
+            <label><input name="proofEnabled" type="checkbox" checked> Ativar popup</label>
+            <label>Primeiro popup apos (s)<input name="proofFirstDelay" type="number" min="2" value="8"></label>
+            <label>Intervalo entre popups (s)<input name="proofInterval" type="number" min="10" value="25"></label>
+            <label>Duracao na tela (s)<input name="proofDuration" type="number" min="3" value="6"></label>
+            <label>Maximo por visita<input name="proofMax" type="number" min="1" max="20" value="5"></label>
+            <h2 class="full">Produtos relacionados no carrinho (order bump)</h2>
+            <label><input name="bumpEnabled" type="checkbox" checked> Ativar sugestoes no carrinho</label>
+            <label><input name="bumpAuto" type="checkbox" checked> Sugerir automaticamente pela categoria quando nao houver vinculo manual</label>
+            <label>Titulo do bloco<input name="bumpTitle" value="Complete sua compra"></label>
+            <label>Maximo de sugestoes<input name="bumpMax" type="number" min="1" max="6" value="3"></label>
+            <p class="full admin-hint">Os vinculos manuais ficam em <b>Associações de Produtos</b> (menu Produtos). Produtos com vinculo manual mostram somente os associados; a sugestao por categoria vale so para produtos sem vinculo.</p>
+            <h2 class="full">Campanha com contagem regressiva</h2>
+            <label><input name="campEnabled" type="checkbox"> Ativar campanha</label>
+            <label>Titulo<input name="campTitle" maxlength="80"></label>
+            <label class="full">Texto de apoio<input name="campText" maxlength="140"></label>
+            <label>Inicio<input name="campStart" type="datetime-local"></label>
+            <label>Termino (obrigatorio)<input name="campEnd" type="datetime-local"></label>
+            <label>Categoria (opcional)<input name="campCategory" list="categoryOptions"></label>
+            <label>Link do botao (opcional)<input name="campLink" placeholder="#promocoes"></label>
+            <p class="full admin-hint">A contagem usa o horario real de termino, some ao acabar e nao altera precos.</p>
+            <div class="admin-actions full"><button class="primary-button" type="submit">Salvar conversao</button></div>
+          </form>
+          <div class="admin-card" id="shortLinksCard">
+            <h2>Links curtos de compartilhamento</h2>
+            <p class="admin-hint">Cada produto tem um link curto (kairosshopping.com.br/p/codigo). O codigo e gerado a partir do nome; ao salvar, os codigos ficam fixos (nao mudam se o nome do produto mudar). Edite para personalizar. Links antigos (/produto/...) continuam funcionando.</p>
+            <input id="shortSearch" type="search" placeholder="Pesquisar produto...">
+            <div id="shortRows"></div>
+            <div class="admin-actions"><button class="primary-button" type="button" id="saveShortLinks">Salvar links curtos</button></div>
+          </div>
         </section>
 
         <section class="admin-section" id="section-marketing">
@@ -403,7 +483,12 @@
 
     <script src="./data/seed-products.js?v=20260605-sync-grid"></script>
     <script src="./data/settings.js?v=20260605-sync-grid"></script>
-    <script src="./admin.js?v=20260605-sync-grid" defer></script>
+    <script src="./shortcode.js?v=20261115-short"></script>
+    <script src="./media-pipeline.js?v=20261118-media" defer></script>
+    <script src="./admin.js?v=20261118-media" defer></script>
+    <script src="./admin-catalog.js?v=20261117-catalog" defer></script>
+    <script src="./admin-insights.js?v=20261117-insights" defer></script>
+    <script src="./admin-carousel.js?v=20261118-carousel" defer></script>
   </body>
 </html>
 

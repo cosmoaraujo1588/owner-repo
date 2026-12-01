@@ -1,4 +1,6 @@
 import { getSupabase, isAdmin, sendJson, cleanText } from "./_supabase.js";
+import { geoFromHeaders, liveReport, periodReport, uaClass } from "./_insights.js";
+import { gaReport } from "./_ga4.js";
 
 const CLICK_EVENT_TYPES = new Set([
   "checkout_click",
@@ -47,14 +49,21 @@ async function recordEvent(req, res) {
 
   let result;
   if (type === "presence") {
-    result = await supabase.from("online_visitors").upsert({
+    const presenceRow = {
       session_id: sessionId,
       page,
       product_id: productId || null,
       device,
       origin: cleanText(body.origin || body.referrer || payload.origin, 800),
       last_activity: createdAt
-    }, { onConflict: "session_id" });
+    };
+    // Localizacao aproximada (pais/estado/cidade) dos cabecalhos da Vercel. O IP nao e lido nem armazenado.
+    const geo = geoFromHeaders(req.headers);
+    const ua_class = uaClass(req.headers["user-agent"]);
+    result = await supabase.from("online_visitors").upsert({ ...presenceRow, ...(geo.country ? geo : {}), ua_class }, { onConflict: "session_id" });
+    if (result.error && /country|region|city|ua_class/i.test(result.error.message || "")) {
+      result = await supabase.from("online_visitors").upsert(presenceRow, { onConflict: "session_id" }); // migration ainda nao aplicada
+    }
   } else if (CLICK_EVENT_TYPES.has(type)) {
     result = await supabase.from("click_events").insert({
       product_id: productId || null,
@@ -112,8 +121,15 @@ async function recordEvent(req, res) {
 
 async function listEvents(req, res) {
   if (!isAdmin(req)) return sendJson(res, 401, { error: "Unauthorized" });
+  if (req.query?.ga) return sendJson(res, 200, await gaReport({ days: req.query.days })); // GA4 Data API (somente admin; separado do Supabase)
   const supabase = getSupabase();
   if (!supabase) return sendJson(res, 503, { error: "Supabase not configured" });
+  try {
+    if (req.query?.live) return sendJson(res, 200, await liveReport(supabase, req.query.window));
+    if (req.query?.report) return sendJson(res, 200, await periodReport(supabase, { from: req.query.from, to: req.query.to, compare: req.query.compare === "1" }));
+  } catch (error) {
+    return sendJson(res, 500, { error: error.message || "Falha ao gerar relatorio" });
+  }
   const since = rangeToDate(req.query?.range || "today");
   const sinceIso = since.toISOString();
   const onlineSinceIso = new Date(Date.now() - 2 * 60 * 1000).toISOString();

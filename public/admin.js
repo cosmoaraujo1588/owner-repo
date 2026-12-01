@@ -194,7 +194,7 @@
 
     [
       "productForm", "categoryForm", "subcategoryForm", "bannerForm", "reviewForm", "contentForm",
-      "marketingForm", "settingsForm"
+      "marketingForm", "settingsForm", "conversionForm"
     ].forEach((id) => forms[id] = document.getElementById(id));
   }
 
@@ -229,7 +229,8 @@
       products: state.products,
       categories: state.categories,
       subcategories: state.subcategories,
-      settings: state.settings
+      settings: state.settings,
+      deletedIds: state.deletedIds || []
     };
 
     try {
@@ -239,8 +240,11 @@
         body: JSON.stringify(payload)
       });
       if (!response.ok) throw new Error(await response.text());
+      state.deletedIds = [];
+      const saved = await response.json().catch(() => ({}));
       await loadCatalog();
-      toast("Alteracoes salvas no backend.");
+      if (saved.archived) toast(`${saved.deleted || 0} excluido(s); ${saved.archived} arquivado(s) por terem historico de cliques/carrinho.`);
+      else toast(saved.forcedDraft ? `Salvo. ${saved.forcedDraft} produto(s) sem preco/checkout valido ficaram como rascunho.` : "Alteracoes salvas no backend.");
     } catch (error) {
       if (location.protocol === "https:") {
         alert(`Nao foi possivel salvar no Supabase/Vercel. Nada foi publicado para os clientes. Erro: ${error.message || "falha desconhecida"}`);
@@ -299,6 +303,10 @@
     });
     document.getElementById("saveAllButton")?.addEventListener("click", saveCatalog);
     document.getElementById("newProductButton")?.addEventListener("click", () => forms.productForm.reset());
+    forms.productForm?.addEventListener("reset", () => setTimeout(() => { loadProdComp(""); document.dispatchEvent(new CustomEvent("kairos:product-loaded", { detail: null })); }, 0));
+    document.getElementById("prodComp")?.addEventListener("click", onProdCompClick);
+    document.getElementById("prodComp")?.addEventListener("input", (e) => { if (e.target.id === "compSearch") renderProdComp(); });
+    document.getElementById("prodComp")?.addEventListener("change", (e) => { if (e.target.id === "compEnabled") comp.disabled = !e.target.checked; });
     document.getElementById("newCategoryButton")?.addEventListener("click", () => forms.categoryForm.reset());
     document.getElementById("newSubcategoryButton")?.addEventListener("click", () => forms.subcategoryForm?.reset());
     document.getElementById("newReviewButton")?.addEventListener("click", () => forms.reviewForm.reset());
@@ -315,7 +323,24 @@
     document.getElementById("exportLeadsCsv")?.addEventListener("click", exportLeadsCsv);
   }
 
+  function bindFilePreviews() {
+    document.addEventListener("change", (event) => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || input.type !== "file" || !/^image/.test(input.accept || "")) return;
+      let preview = input.parentElement.querySelector(".file-preview");
+      const file = input.files && input.files[0];
+      if (!file) { if (preview) preview.remove(); return; }
+      if (file.type && !/^image\/(jpeg|jpg|pjpeg|png|webp)$/i.test(file.type)) { toast("Formato nao aceito. Use JPG, PNG ou WebP."); input.value = ""; return; }
+      if (!preview) { preview = document.createElement("img"); preview.className = "file-preview"; preview.alt = "Previa"; input.parentElement.appendChild(preview); }
+      preview.src = URL.createObjectURL(file);
+    });
+  }
+
   function bindForms() {
+    bindFilePreviews();
+    bindAssociations();
+    document.getElementById("shortSearch")?.addEventListener("input", renderShortLinks);
+    document.getElementById("saveShortLinks")?.addEventListener("click", saveShortLinks);
     forms.productForm?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const form = event.currentTarget;
@@ -351,7 +376,7 @@
         description: clean(data.description),
         checkoutUrl: clean(data.checkoutUrl),
         image: productImage,
-        gallery: [],
+        gallery: galleryFromForm(data.galleryJson, state.products.find((item) => item.id === id)?.gallery || []),
         videoUrl: clean(data.videoUrl),
         videoThumb: clean(data.videoThumb),
         reviewRating: number(data.reviewRating) || 5,
@@ -362,7 +387,8 @@
         visible: Boolean(form.elements.visible.checked),
         order: state.products.find((item) => item.id === id)?.order ?? state.products.length
       };
-      upsert(state.products, product);
+      upsert(state.products, { ...(state.products.find((item) => item.id === id) || {}), ...product });
+      saveProdComp(id);
       ensureCategoriesFromProducts();
       ensureSubcategoriesFromProducts();
       form.reset();
@@ -451,11 +477,50 @@
           mobileVideoUrl: mobileVideoUrl || videoUrl,
           link: clean(data.carouselLink) || "#produtos",
           order: number(data.carouselOrder) || banners.length + 1,
-          active: Boolean(form.elements.carouselActive.checked)
+          active: Boolean(form.elements.carouselActive.checked),
+          altText: clean(data.carouselAlt),
+          startAt: localToIso(data.carouselStart),
+          endAt: localToIso(data.carouselEnd)
         });
+        if (banners.filter((item) => item.active !== false).length > 5) toast("Atencao: a loja exibe no maximo 5 banners ativos.");
         state.settings.banners = banners;
         resetBannerCarouselFields();
       }
+      await saveCatalog();
+    });
+
+    forms.conversionForm?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const el = form.elements;
+      const campEnd = localToIso(el.campEnd.value);
+      if (el.campEnabled.checked && !campEnd) { toast("Informe a data e hora de termino da campanha."); return; }
+      const campStart = localToIso(el.campStart.value);
+      if (campStart && campEnd && Date.parse(campStart) >= Date.parse(campEnd)) { toast("O inicio da campanha deve ser anterior ao termino."); return; }
+      state.settings.socialProof = {
+        enabled: el.proofEnabled.checked,
+        firstDelay: Math.max(2, number(el.proofFirstDelay.value) || 8),
+        interval: Math.max(10, number(el.proofInterval.value) || 25),
+        duration: Math.max(3, number(el.proofDuration.value) || 6),
+        maxPerVisit: Math.min(20, Math.max(1, number(el.proofMax.value) || 5))
+      };
+      state.settings.orderBump = {
+        enabled: el.bumpEnabled.checked,
+        autoByCategory: el.bumpAuto.checked,
+        title: clean(el.bumpTitle.value) || "Complete sua compra",
+        max: Math.min(6, Math.max(1, number(el.bumpMax.value) || 3)),
+        links: (state.settings.orderBump && state.settings.orderBump.links) || {},
+        disabled: (state.settings.orderBump && state.settings.orderBump.disabled) || {}
+      };
+      state.settings.campaign = {
+        enabled: el.campEnabled.checked,
+        title: clean(el.campTitle.value),
+        text: clean(el.campText.value),
+        category: clean(el.campCategory.value),
+        link: clean(el.campLink.value),
+        startAt: campStart,
+        endAt: campEnd
+      };
       await saveCatalog();
     });
 
@@ -543,32 +608,267 @@
     });
   }
 
+  // Todo upload passa por KairosMedia: valida pelo conteudo, otimiza, envia direto ao Storage e confere a URL publica.
   async function uploadMedia(file, title = "arquivo", purpose = "product-image") {
     if (!file || !file.size) throw new Error("Selecione um arquivo valido para enviar.");
-    const isVideo = purpose.includes("video");
-    const expectedType = isVideo ? "video/" : "image/";
-    if (!file.type || !file.type.startsWith(expectedType)) {
-      throw new Error(isVideo ? "O arquivo selecionado precisa ser um video." : "O arquivo selecionado precisa ser uma imagem.");
+    window.KairosMedia.configure({ authFetch, videoMaxMb: (state.settings.carousel && state.settings.carousel.videoMaxMb) || 30 });
+    try {
+      if (purpose.includes("video")) return (await window.KairosMedia.uploadVideo(file, { name: title })).url;
+      const kind = purpose === "banner-image" ? "banner-desktop" : purpose;
+      return (await window.KairosMedia.uploadImage(file, { purpose: kind, name: title })).url;
+    } catch (error) {
+      throw new Error(error.userMessage || error.message || "Falha ao enviar o arquivo.");
     }
-    if (!isVideo && file.size > 4 * 1024 * 1024) throw new Error("Imagem muito grande. Use uma imagem de ate 4MB.");
-    if (isVideo && file.size > 25 * 1024 * 1024) throw new Error("Video muito grande. Use um video curto ate 25MB.");
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("title", title);
-    formData.append("purpose", purpose);
-    const response = await authFetch("/api/upload", {
-      method: "POST",
-      body: formData
+  }
+
+  function showBannerPreview(url) {
+    const box = document.getElementById("bannerPreview");
+    if (!box) return;
+    box.hidden = !url;
+    const img = box.querySelector("img");
+    if (img) img.src = url || "";
+  }
+
+  function localToIso(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "" : date.toISOString();
+  }
+
+  function isoToLocal(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function fillConversion() {
+    const form = forms.conversionForm;
+    if (!form) return;
+    const sp = state.settings.socialProof || {};
+    const ob = state.settings.orderBump || {};
+    const cp = state.settings.campaign || {};
+    const set = (name, value) => { if (form.elements[name] !== undefined && value !== undefined && value !== null) form.elements[name].value = value; };
+    form.elements.proofEnabled.checked = sp.enabled !== false;
+    set("proofFirstDelay", sp.firstDelay ?? 8); set("proofInterval", sp.interval ?? 25); set("proofDuration", sp.duration ?? 6); set("proofMax", sp.maxPerVisit ?? 5);
+    form.elements.bumpEnabled.checked = ob.enabled !== false;
+    form.elements.bumpAuto.checked = ob.autoByCategory !== false;
+    set("bumpTitle", ob.title || "Complete sua compra"); set("bumpMax", ob.max ?? 3);
+    form.elements.campEnabled.checked = cp.enabled === true;
+    set("campTitle", cp.title || ""); set("campText", cp.text || ""); set("campCategory", cp.category || ""); set("campLink", cp.link || "");
+    form.elements.campStart.value = isoToLocal(cp.startAt);
+    form.elements.campEnd.value = isoToLocal(cp.endAt);
+    renderAssociations();
+    renderShortLinks();
+  }
+
+  // ---- Associacoes de produtos (settings.orderBump.links / disabled) ----
+  const assoc = { main: "", draft: null, dirty: false };
+
+  function assocData() {
+    if (!assoc.draft) {
+      const ob = state.settings.orderBump || {};
+      assoc.draft = { links: JSON.parse(JSON.stringify(ob.links || {})), disabled: { ...(ob.disabled || {}) } };
+    }
+    return assoc.draft;
+  }
+
+  function productById(id) { return state.products.find((p) => String(p.id) === String(id)); }
+
+  function productRow(p, actions, active) {
+    return `<div class="assoc-row ${active ? "active" : ""}"><img src="${escapeHtml(p.image || "")}" alt="" onerror="this.style.visibility='hidden'"><div><b>${escapeHtml(p.title)}</b><br><small>${escapeHtml(p.category || "")} - ${formatCurrency(p.price)}${p.visible === false || p.active === false ? " - INATIVO" : ""}</small></div><div class="row-actions">${actions}</div></div>`;
+  }
+
+  function renderAssociations() {
+    const results = document.getElementById("assocMainResults");
+    const editor = document.getElementById("assocEditor");
+    const overview = document.getElementById("assocOverview");
+    if (!results || !editor || !overview) return;
+    const data = assocData();
+    const term = (document.getElementById("assocSearchMain")?.value || "").toLowerCase().trim();
+    results.innerHTML = state.products
+      .filter((p) => !term || `${p.title} ${p.category}`.toLowerCase().includes(term))
+      .slice(0, 60)
+      .map((p) => productRow(p, `<button class="secondary-button compact" type="button" data-assoc-main="${escapeHtml(p.id)}">${(data.links[p.id] || []).length ? `Editar (${data.links[p.id].length})` : "Selecionar"}</button>`, String(p.id) === String(assoc.main)))
+      .join("") || '<p class="admin-hint" style="padding:10px">Nenhum produto encontrado.</p>';
+    const main = productById(assoc.main);
+    if (!main) {
+      editor.innerHTML = '<h2>2. Produtos complementares</h2><p class="admin-hint">Selecione um produto principal ao lado.</p>';
+    } else {
+      const ids = data.links[main.id] || [];
+      const addTerm = (document.getElementById("assocSearchAdd")?.value || "").toLowerCase().trim();
+      const candidates = addTerm ? state.products.filter((p) => String(p.id) !== String(main.id) && !ids.map(String).includes(String(p.id)) && `${p.title} ${p.category}`.toLowerCase().includes(addTerm)).slice(0, 8) : [];
+      editor.innerHTML = `
+        <h2>2. Complementares de: ${escapeHtml(main.title)}</h2>
+        <label class="bump-check"><input type="checkbox" id="assocEnabled" ${data.disabled[main.id] ? "" : "checked"}> Recomendações ativas para este produto</label>
+        <h3>Ordem de exibição</h3>
+        ${ids.length ? ids.map((id, i) => { const p = productById(id); return p ? productRow(p, `<button class="secondary-button compact" type="button" data-assoc-up="${i}" ${i === 0 ? "disabled" : ""}>↑</button><button class="secondary-button compact" type="button" data-assoc-down="${i}" ${i === ids.length - 1 ? "disabled" : ""}>↓</button><button class="danger-button compact" type="button" data-assoc-remove="${i}">Remover</button>`) : productRow({ title: "Produto removido do catalogo", price: 0 }, `<button class="danger-button compact" type="button" data-assoc-remove="${i}">Remover</button>`); }).join("") : '<p class="admin-hint">Nenhum complementar. Sem vínculo manual, a loja sugere produtos da mesma categoria (se a opção automática estiver ligada).</p>'}
+        <h3>Adicionar complementar</h3>
+        <input id="assocSearchAdd" type="search" placeholder="Pesquisar produto para adicionar..." value="${escapeHtml(addTerm)}" autocomplete="off">
+        <div class="assoc-results">${candidates.map((p) => productRow(p, `<button class="secondary-button compact" type="button" data-assoc-add="${escapeHtml(p.id)}">Adicionar</button>`)).join("")}</div>
+        <div class="admin-actions" style="margin-top:12px"><button class="primary-button" type="button" id="assocSave">Salvar associações</button>${assoc.dirty ? '<span class="admin-hint"> Alterações não salvas</span>' : ""}</div>`;
+    }
+    const rows = Object.keys(data.links).filter((id) => (data.links[id] || []).length);
+    overview.innerHTML = rows.map((id) => { const p = productById(id); if (!p) return ""; return productRow(p, `<span class="admin-hint">${data.links[id].length} associado(s) - ${data.disabled[id] ? "desativado" : "ativo"}</span><button class="secondary-button compact" type="button" data-assoc-main="${escapeHtml(id)}">Editar</button><button class="danger-button compact" type="button" data-assoc-clear="${escapeHtml(id)}">Remover tudo</button>`); }).join("") || '<p class="admin-hint">Nenhuma associação manual cadastrada.</p>';
+  }
+
+  async function saveAssociations() {
+    const data = assocData();
+    Object.keys(data.links).forEach((id) => { data.links[id] = data.links[id].filter((x) => productById(x)); if (!data.links[id].length) { delete data.links[id]; delete data.disabled[id]; } });
+    state.settings.orderBump = { ...(state.settings.orderBump || {}), links: data.links, disabled: data.disabled };
+    assoc.dirty = false;
+    await saveCatalog();
+    assoc.draft = null;
+    renderAssociations();
+  }
+
+  function bindAssociations() {
+    const root = document.getElementById("section-associations");
+    if (!root) return;
+    root.addEventListener("input", (event) => {
+      if (event.target.id === "assocSearchMain" || event.target.id === "assocSearchAdd") {
+        const id = event.target.id, pos = event.target.selectionStart;
+        renderAssociations();
+        const field = document.getElementById(id); if (field) { field.focus(); field.setSelectionRange(pos, pos); }
+      }
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw new Error(data.error || "Falha ao enviar arquivo para o storage publico.");
+    root.addEventListener("change", (event) => {
+      if (event.target.id === "assocEnabled" && assoc.main) {
+        const d = assocData();
+        if (event.target.checked) delete d.disabled[assoc.main]; else d.disabled[assoc.main] = true;
+        assoc.dirty = true; renderAssociations();
+      }
+    });
+    root.addEventListener("click", async (event) => {
+      const t = event.target.closest("button");
+      if (!t) return;
+      const d = assocData();
+      const list = () => (d.links[assoc.main] = d.links[assoc.main] || []);
+      if (t.dataset.assocMain) { assoc.main = t.dataset.assocMain; renderAssociations(); return; }
+      if (t.dataset.assocClear) {
+        if (!confirm("Remover todas as associações deste produto?")) return;
+        delete d.links[t.dataset.assocClear]; delete d.disabled[t.dataset.assocClear];
+        assoc.dirty = true; await saveAssociations(); return;
+      }
+      if (!assoc.main) return;
+      if (t.dataset.assocAdd) { list().push(t.dataset.assocAdd); assoc.dirty = true; renderAssociations(); }
+      else if (t.dataset.assocRemove !== undefined) { list().splice(Number(t.dataset.assocRemove), 1); assoc.dirty = true; renderAssociations(); }
+      else if (t.dataset.assocUp !== undefined) { const i = Number(t.dataset.assocUp), l = list(); [l[i - 1], l[i]] = [l[i], l[i - 1]]; assoc.dirty = true; renderAssociations(); }
+      else if (t.dataset.assocDown !== undefined) { const i = Number(t.dataset.assocDown), l = list(); [l[i + 1], l[i]] = [l[i], l[i + 1]]; assoc.dirty = true; renderAssociations(); }
+      else if (t.id === "assocSave") await saveAssociations();
+    });
+  }
+
+  // ---- Links curtos (settings.shortLinks = { produtoId: codigo }) ----
+  function renderShortLinks() {
+    const box = document.getElementById("shortRows");
+    if (!box || !window.KairosShort) return;
+    const term = (document.getElementById("shortSearch")?.value || "").toLowerCase().trim();
+    const { byId } = window.KairosShort.buildCodes(state.products.map((p) => ({ id: p.id, title: p.title })), state.settings.shortLinks || {});
+    box.innerHTML = state.products.filter((p) => !term || p.title.toLowerCase().includes(term)).map((p) => `
+      <div class="short-row"><div>${escapeHtml(p.title)}<small>kairosshopping.com.br/p/${escapeHtml(byId[p.id])}</small></div><input data-short-id="${escapeHtml(p.id)}" value="${escapeHtml(byId[p.id])}" maxlength="40" aria-label="Codigo do link curto"></div>`).join("");
+  }
+
+  async function saveShortLinks() {
+    if (!window.KairosShort) return;
+    const items = state.products.map((p) => ({ id: p.id, title: p.title }));
+    const overrides = { ...(state.settings.shortLinks || {}) };
+    document.querySelectorAll("[data-short-id]").forEach((input) => {
+      const id = input.dataset.shortId;
+      const code = window.KairosShort.cleanOverride(input.value);
+      if (!code) delete overrides[id]; else overrides[id] = code; // grava todos os codigos: o link compartilhado nao muda se o nome do produto mudar
+    });
+    const { byId } = window.KairosShort.buildCodes(items, overrides);
+    const conflict = state.products.find((p) => overrides[p.id] && byId[p.id] !== overrides[p.id]);
+    if (conflict) { toast(`O código "${overrides[conflict.id]}" já está em uso por outro produto.`); return; }
+    state.settings.shortLinks = overrides;
+    await saveCatalog();
+  }
+
+  // ---- Produtos complementares no cadastro (mesma estrutura de dados: settings.orderBump.links/disabled) ----
+  const comp = { ids: [], disabled: false };
+  const COMP_MAX = 3;
+
+  function loadProdComp(productId) {
+    const ob = state.settings.orderBump || {};
+    const d = assoc.draft && assoc.dirty ? assoc.draft : { links: ob.links || {}, disabled: ob.disabled || {} };
+    comp.ids = productId ? [...(d.links[productId] || [])] : [];
+    comp.disabled = productId ? Boolean(d.disabled[productId]) : false;
+    const search = document.getElementById("compSearch");
+    if (search) search.value = "";
+    renderProdComp();
+  }
+
+  function renderProdComp() {
+    const sel = document.getElementById("compSelected");
+    const res = document.getElementById("compResults");
+    if (!sel || !res) return;
+    const self = forms.productForm?.elements.id.value || "";
+    document.getElementById("compEnabled").checked = !comp.disabled;
+    sel.innerHTML = comp.ids.length ? comp.ids.map((id, i) => {
+      const p = productById(id);
+      return productRow(p || { title: "Produto removido do catalogo", price: 0 }, `<button class="secondary-button compact" type="button" data-comp-up="${i}" ${i === 0 ? "disabled" : ""}>↑</button><button class="secondary-button compact" type="button" data-comp-down="${i}" ${i === comp.ids.length - 1 ? "disabled" : ""}>↓</button><button class="danger-button compact" type="button" data-comp-remove="${i}">Remover</button>`);
+    }).join("") : '<p class="admin-hint">Nenhum complementar selecionado.</p>';
+    const term = (document.getElementById("compSearch")?.value || "").toLowerCase().trim();
+    const full = comp.ids.length >= COMP_MAX;
+    res.innerHTML = term ? (full ? '<p class="admin-hint" style="padding:8px">Limite de 3 complementares atingido. Remova um para adicionar outro.</p>' : state.products
+      .filter((p) => String(p.id) !== String(self) && !comp.ids.map(String).includes(String(p.id)) && `${p.title} ${p.category}`.toLowerCase().includes(term))
+      .slice(0, 8).map((p) => productRow(p, `<button class="secondary-button compact" type="button" data-comp-add="${escapeHtml(p.id)}">Adicionar</button>`)).join("") || '<p class="admin-hint" style="padding:8px">Nenhum produto encontrado.</p>') : "";
+  }
+
+  function onProdCompClick(event) {
+    const t = event.target.closest("button");
+    if (!t) return;
+    if (t.dataset.compAdd && comp.ids.length < COMP_MAX) comp.ids.push(t.dataset.compAdd);
+    else if (t.dataset.compRemove !== undefined) comp.ids.splice(Number(t.dataset.compRemove), 1);
+    else if (t.dataset.compUp !== undefined) { const i = Number(t.dataset.compUp); [comp.ids[i - 1], comp.ids[i]] = [comp.ids[i], comp.ids[i - 1]]; }
+    else if (t.dataset.compDown !== undefined) { const i = Number(t.dataset.compDown); [comp.ids[i + 1], comp.ids[i]] = [comp.ids[i], comp.ids[i + 1]]; }
+    else return;
+    renderProdComp();
+  }
+
+  // Grava as associacoes do formulario junto com o produto (e sincroniza o rascunho da tela independente).
+  function saveProdComp(id) {
+    const ob = { ...(state.settings.orderBump || {}) };
+    const links = { ...(ob.links || {}) };
+    const disabled = { ...(ob.disabled || {}) };
+    const ids = comp.ids.filter((x) => String(x) !== String(id) && productById(x));
+    if (ids.length) links[id] = ids; else delete links[id];
+    if (comp.disabled && ids.length) disabled[id] = true; else delete disabled[id];
+    state.settings.orderBump = { ...ob, links, disabled };
+    if (assoc.draft) {
+      if (ids.length) assoc.draft.links[id] = [...ids]; else delete assoc.draft.links[id];
+      if (comp.disabled && ids.length) assoc.draft.disabled[id] = true; else delete assoc.draft.disabled[id];
     }
-    const publicUrl = normalizePublicMediaUrl(data.url, isVideo ? "video" : "image");
-    if (!publicUrl) {
-      throw new Error("O storage nao retornou uma URL publica https para o arquivo.");
-    }
-    return publicUrl;
+  }
+
+  // ---- Menu: icones e indicadores ----
+  const NAV_ICONS = {
+    dashboard: '<path d="M3 12 12 4l9 8M5 10v10h14V10"/>', leads: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.500 6 6M17 5.500a3 3 0 0 1 0 5.500M21 20c0-2.500-1.300-4.500-3.500-5.500"/>',
+    products: '<path d="m12 3 8 4.500v9L12 21l-8-4.500v-9L12 3Z"/><path d="m4 7.500 8 4.500 8-4.500M12 12v9"/>', categories: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
+    associations: '<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>', reports: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    live: '<circle cx="12" cy="12" r="3"/><path d="M6.300 6.300a8 8 0 0 0 0 11.400M17.700 6.300a8 8 0 0 1 0 11.400"/>', performance: '<path d="m3 17 6-6 4 4 8-8M15 7h6v6"/>',
+    banners: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 15 5-4 4 3 3-2 6 4"/>', conversion: '<path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/>', marketing: '<path d="M3 11v2l14 6V5L3 11ZM17 8a4 4 0 0 1 0 8"/>',
+    content: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>', reviews: '<path d="m12 3 2.800 5.800 6.200.9-4.500 4.400 1.100 6.200L12 17.400 6.400 20.300l1.100-6.200L3 9.700l6.200-.9L12 3Z"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.800l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1-1.500 1.700 1.700 0 0 0-1.800.3l-.1.100a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.1a1.700 1.700 0 0 0 1.800.3h0a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.100a1.700 1.700 0 0 0-.3 1.800v0a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1Z"/>'
+  };
+
+  function decorateNav() {
+    const badges = {
+      products: state.products.length,
+      leads: state.leads.length,
+      associations: Object.keys((state.settings.orderBump && state.settings.orderBump.links) || {}).length,
+      banners: ((state.settings.banners) || []).filter((b) => b.active !== false).length
+    };
+    document.querySelectorAll("#adminNav button[data-section]").forEach((button) => {
+      const key = button.dataset.section;
+      if (!button.querySelector(".nav-ic") && NAV_ICONS[key]) button.insertAdjacentHTML("afterbegin", `<svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[key]}</svg>`);
+      let badge = button.querySelector(".nav-badge");
+      if (badges[key]) {
+        if (!badge) { badge = document.createElement("span"); badge.className = "nav-badge"; button.appendChild(badge); }
+        badge.textContent = badges[key];
+      } else if (badge) badge.remove();
+    });
   }
 
   async function mediaValue(form, fileField, urlValue, title, purpose) {
@@ -590,6 +890,9 @@
     renderCategories();
     renderSubcategories();
     renderBanners();
+    fillConversion();
+    renderProdComp();
+    decorateNav();
     renderReviews();
     renderReports();
     renderLeads();
@@ -644,6 +947,7 @@
   }
 
   function renderProducts() {
+    if (window.KairosCatalog) return window.KairosCatalog.render();
     els.productCount.textContent = String(state.products.length);
     els.productList.innerHTML = state.products
       .slice()
@@ -740,9 +1044,10 @@
           <img src="${escapeHtml(banner.desktopImage || banner.mobileImage || state.settings.bannerUrl || "./assets/banner-principal-kairos.jpg")}" alt="${escapeHtml(banner.title || "Banner")}" onerror="this.onerror=null;this.src='./assets/banner-principal-kairos.jpg'">
           <div>
             <h3>${escapeHtml(banner.title || "Banner Kairos")}</h3>
-            <p>${banner.active === false ? "Inativo" : "Ativo"} - ordem ${banner.order || 0}</p>
+            <p>${banner.active === false ? "Inativo" : "Ativo"} - ordem ${banner.order || 0}${banner.startAt || banner.endAt ? ` - periodo: ${escapeHtml(formatDateTime(banner.startAt) || "sempre")} ate ${escapeHtml(formatDateTime(banner.endAt) || "sem fim")}` : ""}</p>
           </div>
           <div class="admin-item-actions">
+            <button class="secondary-button compact" type="button" data-banner-toggle="${escapeHtml(banner.id)}">${banner.active === false ? "Ativar" : "Desativar"}</button>
             <button class="secondary-button compact" type="button" data-banner-edit="${escapeHtml(banner.id)}">Editar</button>
             <button class="danger-button compact" type="button" data-banner-delete="${escapeHtml(banner.id)}">Excluir</button>
           </div>
@@ -751,6 +1056,14 @@
 
     els.bannerList.querySelectorAll("[data-banner-edit]").forEach((button) => {
       button.addEventListener("click", () => fillBannerForm(banners.find((item) => item.id === button.dataset.bannerEdit)));
+    });
+    els.bannerList.querySelectorAll("[data-banner-toggle]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const item = banners.find((entry) => entry.id === button.dataset.bannerToggle);
+        if (!item) return;
+        item.active = item.active === false;
+        await saveCatalog();
+      });
     });
     els.bannerList.querySelectorAll("[data-banner-delete]").forEach((button) => {
       button.addEventListener("click", async () => {
@@ -980,6 +1293,13 @@
     forms.productForm.elements.bestSeller.checked = Boolean(product.bestSeller);
     forms.productForm.elements.flashOffer.checked = Boolean(product.flashOffer);
     forms.productForm.elements.visible.checked = product.visible !== false;
+    loadProdComp(product.id);
+    document.dispatchEvent(new CustomEvent("kairos:product-loaded", { detail: product }));
+  }
+
+  function galleryFromForm(json, fallback) {
+    if (json === undefined || json === "") return fallback;
+    try { const list = JSON.parse(json); return Array.isArray(list) ? list.filter((url) => /^https:\/\//i.test(url)).slice(0, 11) : fallback; } catch { return fallback; }
   }
 
   function fillCategoryForm(category) {
@@ -1012,14 +1332,19 @@
     forms.bannerForm.elements.carouselLink.value = banner.link || "#produtos";
     forms.bannerForm.elements.carouselOrder.value = banner.order || 1;
     forms.bannerForm.elements.carouselActive.checked = banner.active !== false;
+    forms.bannerForm.elements.carouselAlt.value = banner.altText || "";
+    forms.bannerForm.elements.carouselStart.value = isoToLocal(banner.startAt);
+    forms.bannerForm.elements.carouselEnd.value = isoToLocal(banner.endAt);
+    showBannerPreview(banner.desktopImage || banner.image || "");
     forms.bannerForm.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function resetBannerCarouselFields() {
     if (!forms.bannerForm) return;
-    ["bannerId", "carouselTitle", "carouselSubtitle", "carouselDesktopImage", "carouselMobileImage", "carouselVideoUrl", "carouselMobileVideoUrl", "carouselLink"].forEach((name) => {
+    ["bannerId", "carouselTitle", "carouselSubtitle", "carouselDesktopImage", "carouselMobileImage", "carouselVideoUrl", "carouselMobileVideoUrl", "carouselLink", "carouselAlt", "carouselStart", "carouselEnd"].forEach((name) => {
       if (forms.bannerForm.elements[name]) forms.bannerForm.elements[name].value = "";
     });
+    showBannerPreview("");
     ["carouselDesktopFile", "carouselMobileFile", "carouselVideoFile", "carouselMobileVideoFile"].forEach((name) => {
       if (forms.bannerForm.elements[name]) forms.bannerForm.elements[name].value = "";
     });
@@ -1335,4 +1660,7 @@
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 3200);
   }
+  window.KairosAdmin = {
+    state, saveCatalog, authFetch, toast, uploadMedia, slugify, escapeHtml, formatCurrency, renderAll, fillProductForm, ensureCategoriesFromProducts, productById
+  };
 }());
