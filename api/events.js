@@ -6,13 +6,15 @@ const CLICK_EVENT_TYPES = new Set([
   "product_click",
   "whatsapp_click",
   "whatsapp_group_click",
+  "whatsapp_group_popup_click",
+  "whatsapp_group_popup_dismiss",
   "share_product",
   "tracking_open",
   "category_filter",
   "search"
 ]);
 const CART_EVENT_TYPES = new Set(["cart_add", "cart_remove"]);
-const VIEW_EVENT_TYPES = new Set(["page_view", "product_view"]);
+const VIEW_EVENT_TYPES = new Set(["page_view", "product_view", "whatsapp_group_popup_view"]);
 const FAVORITE_EVENT_TYPES = new Set(["favorite_add", "favorite_remove"]);
 const LEAD_EVENT_TYPES = new Set(["lead"]);
 const BRAZIL_TZ = "America/Sao_Paulo";
