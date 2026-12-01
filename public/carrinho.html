@@ -26,6 +26,13 @@
     .cart-list{display:grid;gap:14px}.cart-item{display:grid;grid-template-columns:130px 1fr auto;gap:18px;align-items:center;padding:16px;border:1px solid #dfe7e3;border-radius:8px;background:#fff;box-shadow:0 8px 24px rgba(20,58,45,.06)}
     .cart-item img{width:130px;aspect-ratio:1/1;object-fit:cover;border-radius:6px}.cart-item h2{margin:0 0 8px;font-size:1rem}.cart-item p{margin:4px 0;color:#607080;font-size:.85rem}.cart-item strong{color:#143a63;font-size:1.3rem}
     .cart-actions{min-width:180px;display:grid;gap:8px}.buy,.remove{min-height:42px;border-radius:6px;font-weight:850;cursor:pointer}.buy{border:0;background:#1769aa;color:#fff}.remove{border:1px solid #d7e1dd;background:#fff;color:#53635d}
+    .cart-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding:16px 20px;border:1px solid #dfe7e3;border-radius:8px;background:#fff;font-weight:800}
+    .cart-bump{margin-top:28px;padding:22px;border:1px solid #dfe7e3;border-radius:10px;background:#fff}
+    .cart-bump h2{margin:0 0 16px;font-size:1.35rem;color:#102a43}
+    .bump-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+    .bump-item{display:grid;gap:10px;padding:12px;border:1px solid #e5eaf0;border-radius:8px}
+    .bump-item img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:6px}
+    .bump-item h3{font-size:.95rem;margin:0 0 6px}.bump-item strong{color:#143a63;font-size:1.1rem}
     .cart-note,.empty{margin-top:20px;padding:20px;border:1px solid #dfe7e3;border-radius:8px;background:#fff}.empty{text-align:center;padding:50px 20px}.empty a{display:inline-block;margin-top:14px;padding:12px 18px;border-radius:6px;background:#087a55;color:#fff;text-decoration:none;font-weight:850}
     @media(max-width:680px){.cart-heading{display:block}.clear{margin-top:12px}.cart-item{grid-template-columns:88px 1fr;gap:12px;padding:12px}.cart-item img{width:88px}.cart-actions{grid-column:1/-1;min-width:0;grid-template-columns:1fr 1fr}.cart-top strong{font-size:.9rem}.cart-top a:last-child{padding:9px 11px;font-size:.78rem}}
   </style>
@@ -35,8 +42,11 @@
   <main>
     <div class="cart-heading"><div><h1>Minha sacolinha</h1><p>Escolha o item e finalize cada produto separadamente no checkout oficial.</p></div><button class="clear" id="clearCart" type="button">Limpar sacolinha</button></div>
     <section class="cart-list" id="cartList"></section>
+    <div class="cart-summary" id="cartSummary" hidden></div>
+    <section class="cart-bump" id="cartBump" hidden></section>
     <aside class="cart-note"><strong>Compra segura e transparente</strong><p>Cada produto possui um checkout externo individual. Ao clicar em Comprar, voce sera direcionado para o checkout configurado para aquele item.</p></aside>
   </main>
-  <script src="/carrinho.js?v=20260613-premium" defer></script>
+  <script src="/shortcode.js?v=20261201-upsell"></script>
+  <script src="/carrinho.js?v=20261201-upsell" defer></script>
 </body>
 </html>
