@@ -523,3 +523,23 @@ input:focus{border-color:var(--orange);outline:none}
   .modal-actions .primary-button{position:sticky;bottom:8px;z-index:2;box-shadow:0 6px 16px rgba(0,0,0,.25)}
   .modal-actions .cart-button,.modal-actions .secondary-button{min-height:40px}
 }
+
+/* Prazo por CEP */
+.cep-form{display:grid;gap:4px;margin:0}
+.cep-form label{font-size:.78rem;font-weight:700}
+.cep-form div{display:flex;gap:6px}
+.cep-form input{flex:1;min-width:0;height:38px;padding:0 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:.9rem}
+.cep-form input:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
+.cep-form button{height:38px;padding:0 14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+.cep-result{margin:0;min-height:1.1em;font-size:.82rem;font-weight:600;color:var(--orange-d)}
+.cep-result.error{color:#b42318}
+
+/* Prazo por CEP */
+.cep-form{display:grid;gap:4px;margin:0}
+.cep-form label{font-size:.78rem;font-weight:700}
+.cep-form div{display:flex;gap:6px}
+.cep-form input{flex:1;min-width:0;height:38px;padding:0 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:.9rem}
+.cep-form input:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
+.cep-form button{height:38px;padding:0 14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+.cep-result{margin:0;min-height:1.1em;font-size:.82rem;font-weight:600;color:var(--orange-d)}
+.cep-result.error{color:#b42318}
