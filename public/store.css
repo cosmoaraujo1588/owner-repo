@@ -443,3 +443,23 @@ input:focus{border-color:var(--orange);outline:none}
 .catalog-results .product-grid{gap:14px}
 @media(max-width:760px){.subcategory-chip{padding:8px 13px}}
 @media(max-width:520px){.catalog-results .pc-actions{flex-wrap:wrap}.catalog-results .pc-actions .btn-primary{flex:1 1 100%;order:-1;padding:10px 8px}.catalog-results .pc-actions .btn-icon{flex:1 1 calc(50% - 3px);width:auto}}
+
+/* Paleta: frete/desconto na cor da marca (sem verde) */
+:root{--ok:var(--orange-d)}
+.pc-ship,.filter-note,.free-shipping{color:var(--orange-d)}
+.pp-perks .ic{color:var(--orange)}
+
+/* Densidade desktop: mais compacto, menos zoom */
+@media(min-width:1024px){
+  html{font-size:14.5px}
+  :root{--wrap:1240px}
+  .block{padding:14px 18px 18px;margin-top:10px}
+  .block-head{margin-bottom:10px}
+  .hero-stage{min-height:280px}
+  .catalog-layout{grid-template-columns:200px minmax(0,1fr);gap:16px}
+  .filters{padding:12px;gap:14px}
+  .product-grid{gap:10px}
+  .pc-media{padding:6px}
+  .pc-media img{inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
+  .pc-body{padding:0 10px 10px;gap:3px}
+}

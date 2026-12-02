@@ -32,7 +32,7 @@
   const SEED_PRODUCTS = Array.isArray(window.KAIROS_SEED_PRODUCTS) ? window.KAIROS_SEED_PRODUCTS : [];
   const DEFAULT_MOBILE_NAV_ITEMS = [
     { icon: "&#127968;", label: "Inicio", href: "#inicio" },
-    { icon: "&#128194;", label: "Categorias", href: "#categorias" },
+    { icon: "&#128194;", label: "Categorias", href: "#produtos" },
     { icon: "&#128269;", label: "Busca", href: "#produtos" },
     { icon: "&#128717;", label: "Sacolinha", href: "/carrinho" },
     { icon: "&#128100;", label: "Conta", href: "/contato" }
