@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const FALLBACK_IMAGE = "./images/placeholder.svg";
+  const FALLBACK_IMAGE = "/images/placeholder.svg";
   const DEFAULT_HERO_BANNERS = [
     {
       id: "kairos-claro-1",
@@ -83,6 +83,7 @@
     catalogGrid: document.getElementById("catalogGrid"),
     catalogPagination: document.getElementById("catalogPagination"),
     catalogCount: document.getElementById("catalogCount"),
+    filterSidebar: document.getElementById("filterSidebar"),
     videoGrid: document.getElementById("videoGrid"),
     emptyProducts: document.getElementById("emptyProducts"),
     searchForm: document.getElementById("searchForm"),
@@ -182,6 +183,15 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
 
     els.sortSelect?.addEventListener("change", () => {
       state.sort = els.sortSelect.value;
+      resetCatalogPagination();
+      renderProducts();
+    });
+
+    document.addEventListener("change", (event) => {
+      const radio = event.target.closest("[data-price]");
+      if (!radio) return;
+      state.priceRange = radio.dataset.price;
+      if (els.priceFilter) els.priceFilter.value = state.priceRange;
       resetCatalogPagination();
       renderProducts();
     });
@@ -1094,7 +1104,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       storeEmail: settings.storeEmail || "kairossshopping@gmail.com",
       siteUrl: settings.siteUrl || "",
       whatsappGroupUrl: settings.whatsappGroupUrl || settings.social?.whatsappGroupUrl || WHATSAPP_GROUP_URL,
-      logoUrl: settings.logoUrl || "./assets/logo-kairos-oficial.png",
+      logoUrl: settings.logoUrl || "/assets/logo-kairos-oficial.png",
       bannerUrl: settings.bannerUrl || "./assets/banner-kairos-claro-1.png",
       bannerMobileUrl: settings.bannerMobileUrl || settings.bannerUrl || "./assets/banner-kairos-claro-1.png",
       bannerVideoUrl: settings.bannerVideoUrl || "",
@@ -1169,7 +1179,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
   function safeImage(value) {
     const src = String(value || "");
     if (!src || /^(data:|blob:|file:)/i.test(src) || /^[a-z]:\\/i.test(src)) return FALLBACK_IMAGE;
-    return src;
+    return /^(https?:|\/|\/\/)/i.test(src) ? src : "/" + src.replace(/^\.\//, "");
   }
 
   function findProduct(id) {
@@ -1518,6 +1528,32 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     });
   }
 
+  function renderSidebar() {
+    if (!els.filterSidebar) return;
+    const departments = departmentData();
+    const total = state.products.filter(isVisible).length;
+    const prices = [["all", "Todos os preços"], ["under-100", "Até R$ 100"], ["100-200", "R$ 100 a R$ 200"], ["over-200", "Acima de R$ 200"]];
+    els.filterSidebar.innerHTML = `
+      <section>
+        <h3>Departamentos</h3>
+        <ul>
+          <li><button type="button" data-dept="Todos" class="${state.categoryKey === "todos" ? "active" : ""}">Todos <small>${formatNumber(total)}</small></button></li>
+          ${departments.map((entry) => `<li><button type="button" data-dept="${escapeHtml(entry.label)}" class="${state.categoryKey === categoryKey(entry.label) ? "active" : ""}">${escapeHtml(displayName(entry.label))} <small>${formatNumber(entry.count)}</small></button></li>`).join("")}
+        </ul>
+      </section>
+      <section>
+        <h3>Preço</h3>
+        <ul>
+          ${prices.map(([value, label]) => `<li><label class="radio"><input type="radio" name="priceRange" data-price="${value}" ${state.priceRange === value ? "checked" : ""}><span>${label}</span></label></li>`).join("")}
+        </ul>
+      </section>
+      <section>
+        <h3>Entrega</h3>
+        <p class="filter-note">${icon("truck")}Frete grátis em todos os produtos</p>
+      </section>
+    `;
+  }
+
   function renderProducts() {
     const visible = state.products.filter(isVisible);
     const best = visible.filter((item) => item.bestSeller).slice(0, 8);
@@ -1541,6 +1577,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       els.catalogCount.textContent = `${formatNumber(catalog.length)} ${scope}`;
     }
     if (els.emptyProducts) els.emptyProducts.hidden = catalog.length > 0;
+    renderSidebar();
   }
 
   function productCard(product) {
