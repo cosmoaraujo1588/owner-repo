@@ -513,3 +513,13 @@ input:focus{border-color:var(--orange);outline:none}
   .modal-content{padding-right:0}
   .modal-close{position:fixed;top:8px;right:8px}
 }
+
+/* Conversao: avisos discretos e CTA fixo no mobile */
+.delivery-note{margin:0;font-size:.8rem;color:var(--muted)}
+.secure-note{display:flex;gap:6px;align-items:center;margin:0;font-size:.76rem;color:var(--muted)}
+.secure-note .ic{width:14px;height:14px;flex:none;color:var(--muted)}
+@media(max-width:760px){
+  .modal-actions{display:contents}
+  .modal-actions .primary-button{position:sticky;bottom:8px;z-index:2;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+  .modal-actions .cart-button,.modal-actions .secondary-button{min-height:40px}
+}

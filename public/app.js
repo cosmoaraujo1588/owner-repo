@@ -702,6 +702,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
           <div class="price-row large"><strong>${formatCurrency(product.price)}</strong>${product.oldPrice ? `<del>${formatCurrency(product.oldPrice)}</del>` : ""}</div>
           <p class="installment">${installmentText(product.price)}</p>
           <span class="free-shipping">Frete gratis para todo o Brasil</span>
+          <p class="delivery-note">Entrega estimada: 3 a 15 dias úteis após o envio. Pedido processado em até 2 dias úteis.</p>
           <p class="modal-short">${escapeHtml(product.shortDescription || "")}</p>
           ${related.length ? `
             <section class="related-products">
@@ -725,6 +726,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
             <button class="secondary-button" type="button" data-modal-action="share" data-product-id="${escapeHtml(product.id)}">Compartilhar</button>
             <button class="secondary-button" type="button" data-modal-action="favorite" data-product-id="${escapeHtml(product.id)}">${favorite ? "Remover favorito" : "Favoritar"}</button>
           </div>
+          <p class="secure-note"><svg class="ic"><use href="#i-lock"/></svg>Você finaliza o pagamento na página segura da loja, com rastreamento do pedido.</p>
           ${accordion("Descricao completa", product.description)}
           ${accordion("Entrega", "Logo apos o pagamento, o pedido sera processado em ate 2 dias uteis. O tempo total de envio geralmente varia entre 3 e 15 dias uteis, dependendo do fornecedor e da sua localidade.")}
           ${accordion("Trocas e devolucoes", state.settings.content?.returns || "Consulte a politica de trocas e devolucoes da loja.")}
