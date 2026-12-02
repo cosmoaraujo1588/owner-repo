@@ -429,3 +429,17 @@ input:focus{border-color:var(--orange);outline:none}
 .pc-actions .btn-primary{flex:1;min-width:0;padding-inline:8px;white-space:nowrap}
 .pc-actions .btn-icon{flex:none;width:38px;height:38px}
 .pc-actions .btn-primary{font-size:.85rem}
+
+/* Organizacao do catalogo v2 */
+.subcategory-chip{flex:none;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-size:.84rem;font-weight:600;white-space:nowrap;line-height:1;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.subcategory-chip small{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--soft);color:var(--muted);font-size:.72rem;font-weight:700}
+.subcategory-chip:hover{border-color:var(--orange)}
+.subcategory-chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.subcategory-chip.active small{background:rgba(255,255,255,.18);color:#fff}
+.subcategory-chip:focus-visible,.filters li button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.subcategory-rail{padding:2px 2px 10px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.filters{padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff;gap:20px}
+.filters section+section,.filters div+div{padding-top:16px;border-top:1px solid var(--line)}
+.catalog-results .product-grid{gap:14px}
+@media(max-width:760px){.subcategory-chip{padding:8px 13px}}
+@media(max-width:520px){.catalog-results .pc-actions{flex-wrap:wrap}.catalog-results .pc-actions .btn-primary{flex:1 1 100%;order:-1;padding:10px 8px}.catalog-results .pc-actions .btn-icon{flex:1 1 calc(50% - 3px);width:auto}}
