@@ -463,3 +463,53 @@ input:focus{border-color:var(--orange);outline:none}
   .pc-media img{inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
   .pc-body{padding:0 10px 10px;gap:3px}
 }
+
+/* Barra de frete: fundo branco, texto escuro (ignora cor verde vinda do admin) */
+#promoBar,#footerPromoBar{background:#fff!important;color:var(--ink)!important;font-weight:600}
+#promoBar{border-bottom:1px solid var(--line)}
+#footerPromoBar{display:block;overflow:hidden;border-radius:8px;padding:8px 0;margin-top:10px}
+
+/* Pagina/modal de produto */
+.product-modal{background:transparent;padding:16px}
+.product-modal[hidden]{display:none}
+.modal-backdrop{position:fixed;inset:0;background:rgba(11,11,12,.6)}
+.modal-card{position:relative;z-index:1;max-width:1040px;margin:0 auto;background:#fff;border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;padding:22px}
+.modal-close{position:absolute;top:10px;right:10px;z-index:3;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:1.3rem;line-height:1;cursor:pointer}
+.modal-close:hover{border-color:var(--orange);color:var(--orange)}
+.modal-media{position:sticky;top:0;align-self:start;display:grid;gap:10px}
+.modal-media>img{width:100%;aspect-ratio:1;max-height:480px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.gallery-thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.gallery-thumb{flex:none;width:60px;height:60px;border:2px solid var(--line);border-radius:8px;background:#fff;padding:3px;cursor:pointer}
+.gallery-thumb img{width:100%;height:100%;object-fit:contain}
+.gallery-thumb.active,.gallery-thumb:hover{border-color:var(--orange)}
+.video-link{font-weight:700;font-size:.88rem;color:var(--orange-d)}
+.modal-content{display:flex;flex-direction:column;gap:10px;min-width:0;padding-right:28px}
+.product-category{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.modal-content h2{font-size:clamp(1.15rem,2vw,1.5rem);font-weight:700;line-height:1.25;margin:0}
+.modal-content .price-row.large strong{font-size:clamp(1.7rem,3vw,2.1rem)}
+.modal-content .installment{margin:0;font-size:.86rem}
+.free-shipping{font-size:.84rem;font-weight:700}
+.modal-short{margin:0;color:#34322e;font-size:.92rem}
+.related-products{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--soft)}
+.related-products h3{font-family:var(--body);font-size:.95rem;font-weight:800;margin:0 0 2px}
+.related-products>p{margin:0 0 10px;color:var(--muted);font-size:.8rem}
+.related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.related-card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;min-width:0}
+.related-card:hover{border-color:var(--orange)}
+.related-card img{width:100%;aspect-ratio:1;object-fit:contain}
+.related-card span{font-size:.76rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.related-card strong{font-size:.88rem}
+.related-card small{color:var(--orange-d);font-weight:700;font-size:.7rem}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modal-actions button{min-height:42px;border-radius:8px;font-weight:700;font-size:.9rem;cursor:pointer;border:1.5px solid var(--line);background:#fff}
+.modal-actions .primary-button{grid-column:1/-1;background:var(--orange);border-color:var(--orange);color:#fff;min-height:48px;font-size:1rem}
+.modal-actions .primary-button:hover{background:var(--orange-d)}
+.modal-actions .cart-button{grid-column:1/-1;border-color:var(--ink);color:var(--ink)}
+.modal-actions .secondary-button:hover,.modal-actions .cart-button:hover{border-color:var(--orange);color:var(--orange)}
+@media(max-width:760px){
+  .product-modal{padding:0}
+  .modal-card{grid-template-columns:minmax(0,1fr);gap:14px;border-radius:0;padding:14px var(--gut) 20px;min-height:100%}
+  .modal-media{position:static}.modal-media>img{max-height:340px}
+  .modal-content{padding-right:0}
+  .modal-close{position:fixed;top:8px;right:8px}
+}
