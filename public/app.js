@@ -520,6 +520,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     state.categoryKey = categoryKey(state.category);
     state.subcategory = sub || "Todas";
     state.subcategoryKey = sub ? categoryKey(sub) : "todas";
+    state.priceRange = "all";
     state.search = "";
     if (els.searchInput) els.searchInput.value = "";
     resetCatalogPagination();
@@ -1519,6 +1520,9 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       button.addEventListener("click", () => {
         state.subcategory = button.dataset.subcategory || "Todas";
         state.subcategoryKey = button.dataset.subcategoryKey || categoryKey(state.subcategory);
+        state.priceRange = "all";
+        state.search = "";
+        if (els.searchInput) els.searchInput.value = "";
         resetCatalogPagination();
         trackEvent("category_filter", { category: state.category, subcategory: state.subcategory });
         renderSubcategories();
