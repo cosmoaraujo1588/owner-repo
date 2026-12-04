@@ -524,22 +524,7 @@ input:focus{border-color:var(--orange);outline:none}
   .modal-actions .cart-button,.modal-actions .secondary-button{min-height:40px}
 }
 
-/* Prazo por CEP */
-.cep-form{display:grid;gap:4px;margin:0}
-.cep-form label{font-size:.78rem;font-weight:700}
-.cep-form div{display:flex;gap:6px}
-.cep-form input{flex:1;min-width:0;height:38px;padding:0 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:.9rem}
-.cep-form input:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
-.cep-form button{height:38px;padding:0 14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
-.cep-result{margin:0;min-height:1.1em;font-size:.82rem;font-weight:600;color:var(--orange-d)}
-.cep-result.error{color:#b42318}
-
-/* Prazo por CEP */
-.cep-form{display:grid;gap:4px;margin:0}
-.cep-form label{font-size:.78rem;font-weight:700}
-.cep-form div{display:flex;gap:6px}
-.cep-form input{flex:1;min-width:0;height:38px;padding:0 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:.9rem}
-.cep-form input:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
-.cep-form button{height:38px;padding:0 14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
-.cep-result{margin:0;min-height:1.1em;font-size:.82rem;font-weight:600;color:var(--orange-d)}
-.cep-result.error{color:#b42318}
+/* Conversao: foco e hover consistentes */
+.product-card{transition:box-shadow .2s,transform .2s}
+.product-card:hover{box-shadow:0 8px 22px rgba(0,0,0,.08);transform:translateY(-2px)}
+.primary-button:focus-visible,.product-card a:focus-visible,button:focus-visible{outline:2px solid var(--orange-d);outline-offset:2px}

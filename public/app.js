@@ -414,6 +414,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     const items = normalizeMobileNavItems(conversion.mobileNavItems);
     els.mobileBottomNav.innerHTML = items.map((item) => {
       let href = item.href || "#inicio";
+      if (href === "#categoryRail" || href === "#categorias") href = "#produtos";
       const opensGroup = normalizeTerm(item.label).includes("ofertas") && (href === "#promocoes" || /chat\.whatsapp\.com/i.test(href));
       if (opensGroup) href = whatsappGroupUrl();
       const external = /^https?:\/\//i.test(href);
@@ -703,11 +704,6 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
           <p class="installment">${installmentText(product.price)}</p>
           <span class="free-shipping">Frete gratis para todo o Brasil</span>
           <p class="delivery-note">Entrega estimada: 3 a 15 dias úteis após o envio. Pedido processado em até 2 dias úteis.</p>
-          <form class="cep-form" data-cep-form novalidate>
-            <label for="cepInput">Prazo de entrega para o seu CEP</label>
-            <div><input id="cepInput" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" aria-describedby="cepResult"><button type="submit">Calcular</button></div>
-            <p id="cepResult" class="cep-result" role="status"></p>
-          </form>
           <p class="modal-short">${escapeHtml(product.shortDescription || "")}</p>
           ${related.length ? `
             <section class="related-products">
@@ -738,28 +734,6 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
         </div>
       </article>
     `;
-    bindCepForm();
-  }
-
-  // shortcut: capital e Grande SP (CEP 01000-09999) = 24h, resto do Brasil = 3 a 15 dias uteis; ajustar se a transportadora mudar
-  function deliveryEstimate(cep) {
-    const digits = String(cep || "").replace(/\D/g, "");
-    if (digits.length !== 8) return "";
-    return Number(digits.slice(0, 5)) <= 9999 ? "Grande São Paulo: entrega após 24 horas do envio." : "Entrega estimada de 3 a 15 dias úteis para o seu CEP.";
-  }
-
-  function bindCepForm() {
-    const form = els.productModal.querySelector("[data-cep-form]");
-    if (!form) return;
-    const input = form.querySelector("input");
-    const out = form.querySelector(".cep-result");
-    input.addEventListener("input", () => { input.value = input.value.replace(/\D/g, "").slice(0, 8).replace(/^(\d{5})(\d)/, "$1-$2"); });
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const text = deliveryEstimate(input.value);
-      out.textContent = text || "Digite um CEP válido com 8 números.";
-      out.classList.toggle("error", !text);
-    });
   }
 
   function closeModal() {
