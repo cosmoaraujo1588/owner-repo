@@ -32,7 +32,7 @@
   const SEED_PRODUCTS = Array.isArray(window.KAIROS_SEED_PRODUCTS) ? window.KAIROS_SEED_PRODUCTS : [];
   const DEFAULT_MOBILE_NAV_ITEMS = [
     { icon: "&#127968;", label: "Inicio", href: "#inicio" },
-    { icon: "&#128194;", label: "Categorias", href: "#categorias" },
+    { icon: "&#128194;", label: "Departamentos", href: "#produtos" },
     { icon: "&#128269;", label: "Busca", href: "#produtos" },
     { icon: "&#128717;", label: "Sacolinha", href: "/carrinho" },
     { icon: "&#128100;", label: "Conta", href: "/contato" }
@@ -346,6 +346,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     const items = normalizeMobileNavItems(conversion.mobileNavItems);
     els.mobileBottomNav.innerHTML = items.map((item) => {
       let href = item.href || "#inicio";
+      if (href === "#categorias" || href === "#categoryRail") href = "#produtos"; // secao de categorias removida na repaginacao
       const opensGroup = normalizeTerm(item.label).includes("ofertas") && (href === "#promocoes" || /chat\.whatsapp\.com/i.test(href));
       if (opensGroup) href = whatsappGroupUrl();
       const external = /^https?:\/\//i.test(href);
@@ -723,6 +724,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
 
   async function trackEvent(type, payload = {}) {
     if (isAdminPath(location.pathname)) return;
+    if (isBotSession()) return; // robo/rastreador nao conta como visita nem como clique
     trackGa4(type, payload);
     const body = {
       type,
@@ -818,6 +820,19 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
   function isAdminPath(path) {
     const value = String(path || "").toLowerCase();
     return value.includes("/admin") || value.includes("/admin.html") || value.includes("/painel") || value.includes("/dashboard");
+  }
+
+  // Robo/rastreador declarado ou navegador headless: nao conta como visita.
+  // Navegador embutido de WhatsApp/Telegram/Facebook/Instagram COM motor
+  // Mozilla/5.0 e gente de verdade clicando no link — nao e robo (antes
+  // esses cliques sumiam dos relatorios e so sobravam os rastreadores).
+  function isBotSession() {
+    try {
+      if (navigator.webdriver) return true;
+      const ua = String(navigator.userAgent || "");
+      if (/mozilla\/5\.0/i.test(ua) && /(whatsapp|telegram|fbav|fban|instagram)/i.test(ua)) return false;
+      return /bot|crawler|spider|headlesschrome|lighthouse|pagespeed|phantomjs|puppeteer|playwright|facebookexternalhit|meta-external|googlebot|bingbot|baiduspider|yandexbot|duckduckbot|ahrefsbot|semrushbot|mj12bot|petalbot|bytespider|gptbot|claudebot|oai-searchbot|perplexitybot|slurp|applebot|twitterbot|linkedinbot|pinterestbot/i.test(ua);
+    } catch { return false; }
   }
 
   function sortProducts(products) {
@@ -1188,7 +1203,10 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
   }
 
   function renderCategories() {
-    if (!els.categoryRail) return;
+    // Repaginacao: a secao de categorias do meio da home foi removida — a
+    // navegacao de departamentos do topo e a unica lista. Sem o trilho,
+    // so renderiza as subcategorias (filtro fino dentro do catalogo).
+    if (!els.categoryRail) { renderSubcategories(); return; }
     const visible = state.products.filter(isVisible);
     const counts = visible.reduce((acc, product) => {
       const label = product.category || "Ofertas";

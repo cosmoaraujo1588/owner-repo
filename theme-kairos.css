@@ -1,0 +1,253 @@
+/* ==========================================================================
+   KAIROS SHOPPING — tema central (branch repaginacao-preto-laranja)
+   Pegada preto + laranja, padrão americano de marketplace (Amazon / Target /
+   Mercado Livre): o produto é o protagonista, navegação única, hierarquia
+   clara, tudo fluido. UM só arquivo de tema: não duplicar estas variáveis
+   em styles.css, premium-store.css, visual-upgrade.css ou store.css.
+   Carregado DEPOIS dos CSS antigos, então vence os conflitos por cascata.
+   Não muda links, slugs, preços, checkout externo nem dados do Supabase.
+   ========================================================================== */
+
+:root {
+  --kairos-ink: #0b0b0c;
+  --kairos-ink-2: #17171a;
+  --kairos-ink-3: #232328;
+  --kairos-orange: #ff6a00;
+  --kairos-orange-d: #e25a00;
+  --kairos-orange-soft: #fff1e6;
+  --kairos-gold: #d9a441;
+  --kairos-gold-l: #f3d58b;
+  --kairos-paper: #ffffff;
+  --kairos-page: #f1f0ed;
+  --kairos-soft: #f6f4f0;
+  --kairos-line: #e6e4df;
+  --kairos-line-d: #2c2c31;
+  --kairos-muted: #6b6862;
+  --kairos-muted-d: #a9a59d;
+  --kairos-ok: #0b8a4f;
+  --kairos-danger: #d92d20;
+  --kairos-radius: 10px;
+  --kairos-radius-lg: 14px;
+  --kairos-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 22px rgba(0, 0, 0, 0.08);
+  --kairos-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.08), 0 18px 44px rgba(0, 0, 0, 0.16);
+  --kairos-wrap: 1280px;
+  --kairos-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ---------- Base fluida: nada trava, tudo responde rápido ---------- */
+html { scroll-behavior: smooth; }
+body {
+  background: var(--kairos-page);
+  color: var(--kairos-ink);
+  -webkit-font-smoothing: antialiased;
+}
+a, button, input, select, textarea { transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s var(--kairos-ease); }
+:focus-visible { outline: 2px solid var(--kairos-orange); outline-offset: 2px; }
+::selection { background: var(--kairos-orange); color: #fff; }
+
+/* ---------- Faixa do topo: viva, sem poluir ---------- */
+.top-strip, .utility-bar {
+  background: var(--kairos-ink);
+  color: #fff;
+  border-bottom: 2px solid var(--kairos-orange);
+}
+.top-strip .marquee-track, .utility-bar .ub-inner { animation: kairos-strip-glow 6s ease-in-out infinite; }
+@keyframes kairos-strip-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.86; }
+}
+.top-strip:hover .marquee-track, .utility-bar:hover .ub-inner { animation-play-state: paused; }
+.top-strip span, .utility-bar { font-weight: 800; letter-spacing: 0.04em; }
+.top-strip span::after { content: "  •  Frete grátis  •  Rastreio  •  Compra segura"; color: var(--kairos-gold-l); }
+
+/* ---------- Header preto + busca laranja (estilo americano) ---------- */
+.site-header {
+  background: var(--kairos-ink);
+  color: #fff;
+  border-bottom: 1px solid var(--kairos-line-d);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+}
+.site-header .brand, .site-header .header-actions, .site-header .header-actions a { color: #fff; }
+.site-header .brand img { border-color: var(--kairos-orange); background: var(--kairos-ink); }
+.site-header .header-actions a:hover { background: rgba(255, 255, 255, 0.1); }
+.site-header .search { border: 2px solid #fff; border-radius: var(--kairos-radius); }
+.site-header .search:focus-within { border-color: var(--kairos-orange); box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.35); }
+.site-header .search button { background: var(--kairos-orange); color: #fff; }
+.site-header .search button:hover { background: var(--kairos-orange-d); }
+.site-header .search-suggestions { border-radius: 12px; box-shadow: var(--kairos-shadow-lg); }
+.site-header .search-suggestions button:hover { background: var(--kairos-orange-soft); }
+
+/* ---------- UMA navegação de departamentos (a única da loja) ---------- */
+.department-nav {
+  background: var(--kairos-ink-2);
+  color: #fff;
+  border-top: 1px solid var(--kairos-line-d);
+}
+.department-nav a, .department-nav summary { color: #e9e6df; font-weight: 600; }
+.department-nav a:hover, .department-nav summary:hover { color: var(--kairos-gold-l); background: rgba(255, 255, 255, 0.06); }
+.department-nav details[open ] .department-menu { animation: kairos-fade-in 0.22s var(--kairos-ease); }
+.department-nav .department-menu { background: var(--kairos-paper); color: var(--kairos-ink); border-top: 3px solid var(--kairos-orange); border-radius: 0 0 12px 12px; box-shadow: var(--kairos-shadow-lg); }
+.department-nav .department-menu a { color: var(--kairos-ink); }
+.department-nav .department-menu a:hover { color: var(--kairos-orange); background: var(--kairos-orange-soft); }
+@keyframes kairos-fade-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+/* Menu de departamentos da vitrine nova (public/) */
+.dept-links button:hover, .dept-offers:hover { color: var(--kairos-gold-l); }
+.dept-menu { animation: kairos-fade-in 0.22s var(--kairos-ease); }
+.dept-title:hover, .dept-sub:hover, .dept-all:hover { color: var(--kairos-orange); }
+
+/* ---------- Hero: banner rotativo centralizado, transição suave ---------- */
+.hero, .mk-top { max-width: var(--kairos-wrap); margin-left: auto; margin-right: auto; }
+.hero-media, .mk-hero { border-radius: var(--kairos-radius-lg); overflow: hidden; background: var(--kairos-ink); box-shadow: var(--kairos-shadow-lg); }
+.hero-slide { transition: opacity 0.5s ease; }
+.hero-slide img { transition: transform 0.6s var(--kairos-ease); }
+.hero-slide:hover img { transform: scale(1.02); }
+.stage-slide { transition: opacity 0.45s ease; }
+.stage-nav:hover { background: var(--kairos-orange); }
+.stage-dots button.active { background: var(--kairos-orange); }
+.hero-actions .primary-button, .hero-actions .secondary-button { border-radius: 999px; min-height: 48px; padding-inline: 24px; }
+
+/* ---------- Botões que vendem ---------- */
+.primary-button, .btn-primary {
+  background: linear-gradient(135deg, var(--kairos-orange), var(--kairos-orange-d));
+  color: #fff;
+  border: 0;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(255, 106, 0, 0.35);
+}
+.primary-button:hover, .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(255, 106, 0, 0.45); background: linear-gradient(135deg, var(--kairos-orange-d), var(--kairos-orange)); }
+.primary-button:active, .btn-primary:active { transform: translateY(0); }
+.secondary-button, .btn-outline { background: var(--kairos-paper); color: var(--kairos-ink); border: 1.5px solid var(--kairos-ink); font-weight: 700; }
+.secondary-button:hover, .btn-outline:hover { background: var(--kairos-ink); color: #fff; }
+
+/* ---------- Seções: hierarquia clara ---------- */
+.section-block, .block { max-width: var(--kairos-wrap); margin-left: auto; margin-right: auto; }
+.section-heading h2, .block-head h2 { letter-spacing: -0.02em; color: var(--kairos-ink); }
+.section-heading span, .eyebrow, .kicker, .product-category { color: var(--kairos-orange-d); font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; }
+.see-all { color: var(--kairos-orange-d); font-weight: 700; }
+.see-all:hover { color: var(--kairos-orange); }
+
+/* ---------- Cards de produto: hover que vende, sem mudar dados ---------- */
+.product-card {
+  background: var(--kairos-paper);
+  border: 1px solid var(--kairos-line);
+  border-radius: var(--kairos-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--kairos-shadow);
+  transition: transform 0.25s var(--kairos-ease), box-shadow 0.25s var(--kairos-ease), border-color 0.25s ease;
+}
+.product-card:hover { transform: translateY(-4px); border-color: var(--kairos-orange); box-shadow: var(--kairos-shadow-lg); }
+.product-card .product-image-wrap { background: linear-gradient(180deg, #fff7ed, #fff); overflow: hidden; }
+.product-card .product-image-wrap img { transition: transform 0.45s var(--kairos-ease); }
+.product-card:hover .product-image-wrap img { transform: scale(1.05); }
+.product-card .price-row strong, .product-card .price-row .price { color: var(--kairos-ink); font-size: 1.25rem; }
+.product-card .price-row del { color: var(--kairos-muted); }
+.product-card .free-shipping, .pc-ship { color: var(--kairos-ok); font-weight: 700; }
+.product-card .badges span, .off { background: var(--kairos-orange); color: #fff; }
+.product-card .product-actions .primary-button { flex: 1; }
+.product-card .icon-button.favorite.active { color: var(--kairos-orange); border-color: var(--kairos-orange); }
+
+/* ---------- Carrosséis de produtos: Mais vendidos / Ofertas / Vídeo ---------- */
+#bestSellerGrid, #flashGrid, #videoGrid {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--kairos-orange) var(--kairos-line);
+}
+#bestSellerGrid .product-card, #flashGrid .product-card, #videoGrid .product-card { flex: 0 0 min(280px, 78vw); scroll-snap-align: start; }
+#bestSellerGrid::-webkit-scrollbar, #flashGrid::-webkit-scrollbar, #videoGrid::-webkit-scrollbar { height: 6px; }
+#bestSellerGrid::-webkit-scrollbar-thumb, #flashGrid::-webkit-scrollbar-thumb, #videoGrid::-webkit-scrollbar-thumb { background: var(--kairos-orange); border-radius: 99px; }
+/* O catálogo continua em grade (não é carrossel): o cliente vê tudo. */
+#catalogGrid { display: grid; }
+
+/* ---------- Filtros e busca responsivos ---------- */
+.catalog-toolbar select, .catalog-filters select, .filters input[type="radio"] { accent-color: var(--kairos-orange); }
+.catalog-toolbar select:focus, .catalog-filters select:focus, .search input:focus { border-color: var(--kairos-orange); box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.22); outline: none; }
+.subcategory-rail { scroll-snap-type: x mandatory; }
+.category-chip, .subcategory-chip { border-radius: 999px; transition: transform 0.18s var(--kairos-ease), background 0.18s ease, color 0.18s ease; }
+.category-chip:hover, .subcategory-chip:hover { transform: translateY(-1px); border-color: var(--kairos-orange); }
+.category-chip.active, .subcategory-chip.active { background: linear-gradient(135deg, var(--kairos-orange), var(--kairos-orange-d)); color: #fff; border-color: transparent; box-shadow: 0 8px 20px rgba(255, 106, 0, 0.35); }
+.filters h3 { color: var(--kairos-ink); border-bottom: 2px solid var(--kairos-orange); display: inline-block; padding-bottom: 4px; }
+.filters button.active { color: var(--kairos-orange-d); font-weight: 800; }
+
+/* ---------- Confiança / Como comprar / Avaliações ---------- */
+.trust-row div, .benefits > div, .review-card, .steps div, .steps li, .accordion-item, .side-tile {
+  border-radius: var(--kairos-radius-lg);
+  transition: transform 0.2s var(--kairos-ease), box-shadow 0.2s ease;
+}
+.trust-row div:hover, .benefits > div:hover, .side-tile:hover { transform: translateY(-2px); box-shadow: var(--kairos-shadow); border-color: var(--kairos-orange); }
+.steps strong, .steps b { background: var(--kairos-ink); color: var(--kairos-gold-l); }
+.how-to-buy .steps div { border-top: 3px solid var(--kairos-orange); }
+
+/* ---------- Modal de produto e popups ---------- */
+.modal-card { border-radius: var(--kairos-radius-lg); animation: kairos-fade-in 0.25s var(--kairos-ease); }
+.modal-card .primary-button { width: 100%; min-height: 52px; font-size: 1.02rem; }
+.activity-popup { border-left: 4px solid var(--kairos-orange); border-radius: 12px; }
+
+/* ---------- Rodapé ---------- */
+.site-footer { background: var(--kairos-ink); color: #e9e6df; }
+.site-footer h2, .site-footer h3 { color: #fff; }
+.site-footer a:hover { color: var(--kairos-gold-l); }
+.footer-trust { border-top: 1px solid var(--kairos-line-d); }
+
+/* ==========================================================================
+   PAINEL /admin — só design e usabilidade, nenhuma função removida
+   ========================================================================== */
+body.admin-body { background: #eceef1; }
+body.admin-body .admin-sidebar { background: var(--kairos-ink); color: #e9e6df; padding: 20px 14px; }
+body.admin-body .admin-sidebar .brand { color: #fff; font-size: 1.05rem; }
+body.admin-body .admin-sidebar .brand img { border-color: var(--kairos-orange); }
+body.admin-body .admin-nav { gap: 4px; }
+body.admin-body .admin-nav .nav-group {
+  color: var(--kairos-gold); font-size: 0.68rem; font-weight: 800;
+  letter-spacing: 0.12em; text-transform: uppercase; margin: 14px 8px 4px;
+}
+body.admin-body .admin-nav button {
+  border-radius: 10px; padding: 11px 12px; color: #c9c5bc; font-weight: 700;
+  border-left: 3px solid transparent;
+}
+body.admin-body .admin-nav button:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+body.admin-body .admin-nav button.active {
+  background: linear-gradient(90deg, var(--kairos-orange), var(--kairos-orange-d));
+  color: #fff; border-left-color: var(--kairos-gold); box-shadow: 0 6px 18px rgba(255, 106, 0, 0.35);
+}
+body.admin-body .admin-top h1 { color: var(--kairos-ink); letter-spacing: -0.02em; }
+body.admin-body .admin-top .eyebrow { color: var(--kairos-orange-d); }
+body.admin-body .admin-card, body.admin-body .metric-card {
+  border-radius: var(--kairos-radius-lg); border: 1px solid var(--kairos-line);
+  box-shadow: var(--kairos-shadow);
+}
+body.admin-body .metric-card { border-top: 3px solid var(--kairos-orange); }
+body.admin-body .metric-card strong { color: var(--kairos-ink); }
+body.admin-body .metric-card span { color: var(--kairos-muted); }
+body.admin-body .admin-card h2 { color: var(--kairos-ink); letter-spacing: -0.01em; }
+body.admin-body .admin-card input:focus, body.admin-body .admin-card select:focus, body.admin-body .admin-card textarea:focus,
+body.admin-body .form-grid input:focus, body.admin-body .form-grid select:focus, body.admin-body .form-grid textarea:focus {
+  border-color: var(--kairos-orange); box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.2); outline: none;
+}
+body.admin-body .primary-button { box-shadow: 0 6px 18px rgba(255, 106, 0, 0.35); }
+body.admin-body .admin-section.active { animation: kairos-fade-in 0.25s var(--kairos-ease); }
+body.admin-body table th { color: var(--kairos-ink); border-bottom: 2px solid var(--kairos-orange); }
+body.admin-body table tr:hover td { background: var(--kairos-orange-soft); }
+/* KPIs e gráficos do painel: laranja = principal, verde = checkout, âmbar = carrinho */
+body.admin-body .kpi { border-radius: 12px; border: 1px solid var(--kairos-line); background: #fff; padding: 14px; }
+body.admin-body .kpi.big, body.admin-body .kpi strong { color: var(--kairos-ink); }
+body.admin-body .kpi span { color: var(--kairos-muted); }
+body.admin-body .kpi .up { color: var(--kairos-ok); }
+body.admin-body .kpi .down { color: var(--kairos-danger); }
+body.admin-body .perf-chart, body.admin-body .chart { background: #fff; border: 1px solid var(--kairos-line); border-radius: 12px; padding: 10px; }
+body.admin-body .bars .bar { background: #f1f0ed; border-radius: 99px; overflow: hidden; }
+body.admin-body .legend span i { border-radius: 99px; }
+body.admin-body .live-map rect { transition: fill 0.3s ease; }
+body.admin-body .pill { background: var(--kairos-ink); color: var(--kairos-gold-l); }
+body.admin-body .admin-login-card { border-top-color: var(--kairos-orange); }
+body.admin-body .admin-login-submit { background: var(--kairos-orange); }
+body.admin-body .admin-login-submit:hover { background: var(--kairos-orange-d); }
+
+/* ---------- Respeitar quem desliga animações ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

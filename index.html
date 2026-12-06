@@ -37,6 +37,8 @@
     <link rel="stylesheet" href="./styles.css?v=20260606-fix-catalog">
     <link rel="stylesheet" href="./visual-upgrade.css?v=20260607-safe-visual">
     <link rel="stylesheet" href="./premium-store.css?v=20260613-premium">
+    <!-- Tema central preto + laranja (repaginacao-preto-laranja): carrega por ultimo e unifica o visual. -->
+    <link rel="stylesheet" href="./theme-kairos.css?v=20261206-repaginacao">
     <script type="application/ld+json" id="structuredData">
       {
         "@context": "https://schema.org",
@@ -99,11 +101,14 @@
           <a id="headerWhatsapp" href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><span>&#128172;</span><small>WhatsApp</small></a>
         </nav>
       </div>
+      <!-- Navegacao UNICA de departamentos: o menu abaixo lista os departamentos
+           (renderizado por app.js a partir do catalogo). Nao repetir esta lista
+           em outra secao da home nem na lateral do catalogo. -->
       <nav class="department-nav" aria-label="Navegacao da loja">
         <details>
-          <summary>&#9776; Todas as categorias</summary>
+          <summary>&#9776; Todos os departamentos</summary>
           <div class="department-menu">
-            <a href="#categorias">Ver categorias</a>
+            <a href="#produtos">Todos os produtos</a>
             <a href="#mais-vendidos">Mais vendidos</a>
             <a href="#promocoes">Promocoes</a>
             <a href="#videos">Produtos com video</a>
@@ -127,14 +132,9 @@
         </div>
       </section>
 
-      <section class="section-block categories-block" id="categorias">
-        <div class="section-heading">
-          <span>Compre por departamento</span>
-          <h2>Categorias principais</h2>
-        </div>
-        <div class="category-rail" id="categoryRail"></div>
-        <div class="subcategory-rail" id="subcategoryRail" hidden></div>
-      </section>
+      <!-- Secao "Categorias principais" removida na repaginacao: a lista de
+           departamentos ja esta na navegacao do topo (unica). Subcategorias
+           continuam como filtro fino dentro do catalogo, abaixo. -->
 
       <section class="trust-row" aria-label="Beneficios da loja">
         <div><strong>Frete gratis</strong><span>Para todo o Brasil</span></div>
@@ -180,6 +180,7 @@
             <option value="over-200">Acima de R$ 200</option>
           </select>
         </div>
+        <div class="subcategory-rail" id="subcategoryRail" hidden></div>
         <div class="product-grid catalog-grid" id="catalogGrid"></div>
         <div class="pagination-controls" id="catalogPagination"></div>
         <p class="empty-state" id="emptyProducts" hidden>Nenhum produto ativo encontrado agora. Fale com a Kairos Shopping pelo WhatsApp para receber ofertas atualizadas.</p>
@@ -321,7 +322,7 @@
 
     <nav class="mobile-bottom-nav md:hidden" id="mobileBottomNav" aria-label="Atalhos rapidos">
       <a href="#inicio"><span aria-hidden="true">&#127968;</span><small>Inicio</small></a>
-      <a href="#categorias"><span aria-hidden="true">&#128194;</span><small>Categorias</small></a>
+      <a href="#produtos"><span aria-hidden="true">&#128194;</span><small>Departamentos</small></a>
       <a href="#produtos"><span aria-hidden="true">&#128269;</span><small>Busca</small></a>
       <a href="/carrinho"><span aria-hidden="true">&#128717;</span><small>Sacolinha</small></a>
       <a href="/contato"><span aria-hidden="true">&#128100;</span><small>Conta</small></a>
