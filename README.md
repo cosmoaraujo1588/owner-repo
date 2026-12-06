@@ -34,6 +34,13 @@ Se `ADMIN_PASSWORD` nao for configurada, o painel fica em modo aberto.
 3. Execute `supabase/seed.sql` para inserir os 20 produtos limpos.
 4. Configure as variaveis de ambiente na Vercel.
 
+## Repaginação (branch `repaginacao-preto-laranja`)
+
+Ver `REPAGINACAO.md`: tema central preto + laranja (`theme-kairos.css`), uma só
+navegação de departamentos, painel só com design/usabilidade melhorados,
+Analytics separando robô de humano e Brasil isolado, e a decisão de manter e
+sincronizar `public/` (é o template das páginas `/produto/<slug>`).
+
 ## Desenvolvimento
 
 ```bash
