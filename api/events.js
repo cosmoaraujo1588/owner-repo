@@ -42,6 +42,9 @@ async function recordEvent(req, res) {
   }
   const payloadWithContext = {
     ...payload,
+    // Marca o robo no proprio evento (nao armazena o User-Agent): os
+    // relatorios de periodo passam a excluir linhas marcadas como bot.
+    ua_class: uaClass(req.headers["user-agent"]),
     ...(productId ? { product_id: productId } : {}),
     ...(page && !payload.page ? { page } : {}),
     ...(device && !payload.device ? { device } : {})
@@ -156,7 +159,7 @@ async function listEvents(req, res) {
 
   const publicClicks = (clicks.data || []).filter((event) => !isAdminPage(event.payload?.page) && event.click_type !== "lead");
   const publicCarts = (carts.data || []).filter((event) => !isAdminPage(event.payload?.page));
-  const publicOnline = (online.data || []).filter((item) => !isAdminPage(item.page));
+  const publicOnline = (online.data || []).filter((item) => !isAdminPage(item.page) && item.ua_class !== "bot"); // robos declarados fora do "online agora"
   const clickFavoriteKeys = new Set(publicClicks
     .filter((event) => event.click_type === "favorite_add")
     .map((event) => `${event.session_id || ""}:${event.product_id || ""}`));
