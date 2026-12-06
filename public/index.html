@@ -9,6 +9,16 @@
       gtag('js', new Date());
       gtag('config', 'G-M3PTCCK08X');
     </script>
+    <!-- Meta Pixel (mesmo da home): paginas de produto tambem precisam contar PageView. -->
+    <script>
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+      n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+      (window, document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '897410516544780');
+      fbq('track', 'PageView');
+    </script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Kairos Shopping | Produtos, Ofertas e Entrega para Todo Brasil</title>
@@ -38,6 +48,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="./store.css?v=20261201-atomic">
+    <!-- Tema central preto + laranja (repaginacao-preto-laranja): mesmo arquivo da raiz, carrega por ultimo. -->
+    <link rel="stylesheet" href="./theme-kairos.css?v=20261206-repaginacao">
     <script type="application/ld+json" id="structuredData">
       {
         "@context": "https://schema.org",
@@ -153,12 +165,9 @@
         <div><svg class="ic"><use href="#i-headset"/></svg><span><strong>Atendimento</strong>Suporte pelo WhatsApp</span></div>
       </section>
 
-      <section class="block" id="categorias" hidden>
-        <div class="block-head">
-          <div><h2>Compre por categoria</h2></div>
-        </div>
-        <div class="category-rail" id="categoryRail"></div>
-      </section>
+      <!-- Secao de categorias removida na repaginacao (estava oculta): a lista de
+           departamentos ja esta na navegacao do topo (unica). Subcategorias
+           continuam como filtro fino dentro do catalogo, abaixo. -->
 
       <section class="block block-dark" id="mais-vendidos">
         <div class="block-head">
