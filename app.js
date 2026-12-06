@@ -4,10 +4,10 @@
   const FALLBACK_IMAGE = "./images/placeholder.svg";
   const DEFAULT_HERO_BANNERS = [
     {
-      id: "kairos-claro-1",
+    id: "kairos-hero-abertura",
       title: "Kairos Shopping",
-      desktopImage: "./assets/banner-kairos-claro-1.png",
-      mobileImage: "./assets/banner-kairos-claro-1.png",
+    desktopImage: "./assets/kairos-hero-abertura.webp",
+    mobileImage: "./assets/kairos-hero-abertura.webp",
       link: "#produtos",
       active: true,
       order: 1
