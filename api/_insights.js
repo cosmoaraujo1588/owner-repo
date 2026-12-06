@@ -25,13 +25,21 @@ export function originLabel(origin) {
 
 const isAdminPage = (page) => ADMIN_RE.test(String(page || ""));
 // Classificacao grosseira pelo User-Agent declarado (sem armazenar o UA). Apenas robos que SE DECLARAM como tal ou navegadores headless.
+// CORRECAO (repaginacao): navegador embutido de WhatsApp/Telegram/Facebook/
+// Instagram COM motor Mozilla/5.0 e gente de verdade clicando no link —
+// antes caia no "bot" (o regex tinha "whatsapp") e o brasileiro que abria
+// o link dentro do app sumia dos relatorios, sobrando so rastreador.
 export function uaClass(ua = "") {
   const v = String(ua || "");
   if (!v) return "unknown";
-  if (/facebookexternalhit|meta-externalagent|meta-externalfetcher|facebot|googlebot|google-inspectiontool|bingbot|bingpreview|slurp|duckduckbot|baiduspider|yandex|applebot|twitterbot|linkedinbot|pinterest|whatsapp|telegrambot|slackbot|discordbot|ahrefsbot|semrushbot|mj12bot|petalbot|bytespider|gptbot|claudebot|oai-searchbot|chatgpt-user|perplexitybot|headlesschrome|lighthouse|pagespeed|phantomjs|puppeteer|playwright|python-requests|curl\/|wget\/|go-http-client|node-fetch|axios\/|\bbot\b|crawler|spider/i.test(v)) return "bot";
+  if (/mozilla\/5\.0/i.test(v) && /(whatsapp|telegram|fbav|fban|instagram)/i.test(v)) return "browser";
+  if (/facebookexternalhit|meta-externalagent|meta-externalfetcher|facebot|googlebot|google-inspectiontool|bingbot|bingpreview|slurp|duckduckbot|baiduspider|yandex|applebot|twitterbot|linkedinbot|pinterest|telegrambot|slackbot|discordbot|ahrefsbot|semrushbot|mj12bot|petalbot|bytespider|gptbot|claudebot|oai-searchbot|chatgpt-user|perplexitybot|headlesschrome|lighthouse|pagespeed|phantomjs|puppeteer|playwright|python-requests|curl\/|wget\/|go-http-client|node-fetch|axios\/|\bbot\b|crawler|spider/i.test(v)) return "bot";
   return "browser";
 }
 export const isBotRow = (row) => row?.ua_class === "bot";
+// Evento marcado como robo no momento da gravacao (api/events.js grava
+// payload.ua_class). Linhas antigas, sem a marca, continuam contando.
+const isBotPayload = (row) => row?.payload?.ua_class === "bot";
 const isSynthetic = (row) => String(row.session_id || "").startsWith("test-") || row.payload?.test === true;
 const inc = (map, key, by = 1) => { map[key] = (map[key] || 0) + by; };
 const top = (map, n = 10) => Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, n);
@@ -146,18 +154,18 @@ async function aggregate(supabase, fromIso, toIso, days) {
   const day = (iso) => (daily[brDay(new Date(iso))] ||= { views: 0, cartAdds: 0, checkoutClicks: 0 });
   const totals = { pageViews: 0, productViews: 0, uniqueVisitors: 0, productClicks: 0, shares: 0, cartAdds: 0, checkoutClicks: 0, intentSessions: 0 };
   const pid = (r) => r.product_id || r.payload?.product_id || null;
-  views.filter((r) => !isAdminPage(r.page) && !isAdminPage(r.payload?.page) && !isSynthetic(r)).forEach((r) => {
+  views.filter((r) => !isAdminPage(r.page) && !isAdminPage(r.payload?.page) && !isSynthetic(r) && !isBotPayload(r)).forEach((r) => {
     sessions.add(r.session_id); day(r.created_at).views += 1;
     if (r.event_type === "page_view") totals.pageViews += 1;
     else { totals.productViews += 1; const id = pid(r); if (id) { ensure(id).views += 1; ensureCat(ensure(id).category).views += 1; } }
   });
-  clicks.filter((r) => !isAdminPage(r.payload?.page) && !isSynthetic(r)).forEach((r) => {
+  clicks.filter((r) => !isAdminPage(r.payload?.page) && !isSynthetic(r) && !isBotPayload(r)).forEach((r) => {
     const id = pid(r);
     if (CHECKOUT_TYPES.has(r.click_type)) { totals.checkoutClicks += 1; intentSessions.add(r.session_id); day(r.created_at).checkoutClicks += 1; if (id) { ensure(id).checkoutClicks += 1; ensureCat(ensure(id).category).checkoutClicks += 1; } }
     else if (r.click_type === "share_product") { totals.shares += 1; if (id) ensure(id).shares += 1; }
     else if (r.click_type === "product_click") { totals.productClicks += 1; if (id) ensure(id).productClicks += 1; }
   });
-  carts.filter((r) => !isSynthetic(r)).forEach((r) => {
+  carts.filter((r) => !isSynthetic(r) && !isBotPayload(r)).forEach((r) => {
     const id = pid(r); totals.cartAdds += 1; intentSessions.add(r.session_id); day(r.created_at).cartAdds += 1;
     if (id) { ensure(id).cartAdds += 1; ensureCat(ensure(id).category).cartAdds += 1; }
   });

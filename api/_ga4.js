@@ -68,15 +68,24 @@ export async function gaReport({ days = 7, env = process.env, fetchImpl = fetch 
   const dateRanges = [{ startDate: `${n}daysAgo`, endDate: "today" }];
   try {
     const token = await accessToken(creds, fetchImpl);
-    const [ev, geo, src] = await Promise.all([
+    const [ev, geo, src, br] = await Promise.all([
       runReport(token, creds.propertyId, { dateRanges, dimensions: [{ name: "eventName" }, { name: "hostName" }], metrics: [{ name: "eventCount" }, { name: "totalUsers" }], limit: 200, orderBys: [{ metric: { metricName: "eventCount" }, desc: true }] }, fetchImpl),
       runReport(token, creds.propertyId, { dateRanges, dimensions: [{ name: "country" }], metrics: [{ name: "sessions" }, { name: "totalUsers" }, { name: "engagedSessions" }], limit: 20, orderBys: [{ metric: { metricName: "sessions" }, desc: true }] }, fetchImpl),
-      runReport(token, creds.propertyId, { dateRanges, dimensions: [{ name: "sessionSource" }, { name: "sessionMedium" }], metrics: [{ name: "sessions" }, { name: "engagedSessions" }], limit: 20, orderBys: [{ metric: { metricName: "sessions" }, desc: true }] }, fetchImpl)
+      runReport(token, creds.propertyId, { dateRanges, dimensions: [{ name: "sessionSource" }, { name: "sessionMedium" }], metrics: [{ name: "sessions" }, { name: "engagedSessions" }], limit: 20, orderBys: [{ metric: { metricName: "sessions" }, desc: true }] }, fetchImpl),
+      // Brasil separado: o usuario so via estrangeiro no topo porque os
+      // rastreadores (EUA/RU/Europa) dominavam a lista sem filtro. Aqui o
+      // Brasil vem isolado, com sessoes engajadas (gente que ficou na loja).
+      runReport(token, creds.propertyId, { dateRanges, dimensions: [{ name: "country" }], metrics: [{ name: "sessions" }, { name: "totalUsers" }, { name: "engagedSessions" }], dimensionFilter: { filter: { field: { fieldName: "country" }, stringFilter: { matchType: "EXACT", value: "Brazil" } } }, limit: 1 }, fetchImpl)
     ]);
+    const countries = rows(geo).map(([country, sessions, users, engaged]) => ({ country, sessions, users, engaged }));
+    const brRow = rows(br)[0] || ["Brazil", 0, 0, 0]; // [pais, sessoes, usuarios, engajadas]
+    const totalSessions = countries.reduce((sum, c) => sum + c.sessions, 0);
+    const brazil = { country: "Brazil", sessions: brRow[1], users: brRow[2], engaged: brRow[3], share: totalSessions ? Math.round((brRow[1] / totalSessions) * 100) : 0 };
     return {
       configured: true, source, propertyId: creds.propertyId, days: n, fetchedAt: new Date().toISOString(),
       events: rows(ev).map(([name, host, count, users]) => ({ name, host, env: envKind(host), count, users })),
-      countries: rows(geo).map(([country, sessions, users, engaged]) => ({ country, sessions, users, engaged })),
+      countries,
+      brazil,
       sources: rows(src).map(([source_, medium, sessions, engaged]) => ({ source: source_, medium, sessions, engaged }))
     };
   } catch (e) {
