@@ -623,13 +623,18 @@ html.kairos-natal .site-header::after {
   background-repeat: repeat-x;
 }
 
-/* Faixa de Natal no hero (vale para as duas cópias da home: .mk-top e .hero). */
+/* Faixa de Natal no hero (vale para as duas cópias da home: .mk-top e .hero).
+   CARROSSEL-UNICO: o ::before vira item do grid de .mk-top — sem
+   grid-column ele cai na primeira coluna e quebra o topo em dois (faixa
+   vermelha grande a esquerda, carrossel espremido a direita). Com 1 / -1
+   ele ocupa a largura toda como faixa fina de texto, acima do carrossel. */
 html.kairos-natal section.mk-top::before,
 html.kairos-natal section.hero::before {
   content: "\1F384  Natal Kairós Shopping — Frete Grátis para todo o Brasil  \1F384";
   display: block;
   box-sizing: border-box;
   width: 100%;
+  grid-column: 1 / -1;
   text-align: center;
   background: linear-gradient(90deg, #7a1010, #c1272d 50%, #7a1010);
   color: #fff;
@@ -808,7 +813,7 @@ html.kairos-natal section.hero::before {
 /* ---------- Telas bem pequenas (<=380px): tudo um pouco mais compacto ---------- */
 @media (max-width: 380px) {
   .scroller .product-card, #bestSellerGrid .product-card,
-  #flashGrid .product-card, #videoGrid .product-card { flex-basis: 46%; }
+  #flashGrid .product-card { flex-basis: 46%; }
   .product-grid, .catalog-results .product-grid { gap: 6px; }
   .pc-body h3, .product-card h3 { font-size: .74rem; }
   .product-card .price-row strong, .product-card .price-row .price { font-size: 1rem; }
@@ -821,4 +826,27 @@ html.kairos-natal section.hero::before {
   .benefits strong { font-size: .72rem; }
   .category-tile { flex-basis: 66px; }
   .modal-media > img { max-height: 210px; }
+}
+
+/* ==========================================================================
+   CARROSSEL UNICO (branch carrossel-unico, 2026-12-07)
+   Pedido do dono: UM SO carrossel em largura total no topo — nada de dois
+   banners lado a lado. O que estava errado: a faixa de Natal (::before de
+   section.mk-top) virava item do grid de 2 colunas e quebrava o topo em
+   dois — faixa vermelha grande e estatica a esquerda (~2/3) e o carrossel
+   "Campanhas" espremido a direita (~1/3). O bloco "Destaques da loja"
+   (baba e joelheira) ficava ao lado do carrossel; agora fica ABAIXO dele,
+   em linha de 2 cartoes, junto com os produtos. So CSS, no tema carregado
+   por ultimo — vence store.css.
+   ========================================================================== */
+
+/* Topo em coluna unica: o carrossel ocupa toda a largura. */
+.mk-top { grid-template-columns: minmax(0, 1fr); }
+
+/* "Destaques da loja" abaixo do carrossel, 2 cartoes lado a lado. */
+.mk-side { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: none; gap: 12px; }
+
+/* --- Mobile: destaques empilhados (1 coluna), sem apertar os cartoes. --- */
+@media (max-width: 760px) {
+  .mk-side { grid-template-columns: 1fr; }
 }
