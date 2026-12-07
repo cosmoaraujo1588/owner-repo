@@ -321,14 +321,32 @@ img, video, svg, iframe { max-width: 100%; }
 }
 
 /* ---------- Fotos dos produtos: proporcao fixa 1:1, foto original, sem distorcer ---------- */
-.pc-media { aspect-ratio: 1 / 1; background: #fff; }
-.pc-media img, .product-card .product-image-wrap img, .side-tile img {
-  width: 100%; height: 100%; object-fit: contain; background: #fff;
-}
-.pc-media img { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); }
+/* Cards do catalogo e dos carrosseis (vitrine nova, .pc-media): quadrado 1:1 contido. */
+.pc-media { position: relative; aspect-ratio: 1 / 1; background: #fff; overflow: hidden; }
+.pc-media img { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); object-fit: contain; background: #fff; }
+/* Cards da copia raiz (.product-image-wrap): mesmo quadrado 1:1 da vitrine nova.
+   Antes o tema impunha width/height 100% sem travar a altura do quadro, e a foto
+   aparecia no tamanho natural (algumas bem grandes, fora de enquadramento). */
+.product-card .product-image-wrap { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: #fff; }
+.product-card .product-image-wrap img { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); object-fit: contain; background: #fff; }
+/* Destaques laterais do hero: foto contida em 96x96. A regra antiga (width/height
+   100%) esticava a caixa da foto para a altura do tile (~150px). */
+.side-tile img { width: 96px; height: 96px; object-fit: contain; background: #fff; flex: none; }
+/* Hero destaque: foto do produto com teto de tamanho na web, centralizada. */
+.stage-photo { max-width: 380px; max-height: 280px; margin-inline: auto; }
 .stage-photo img { object-fit: contain; background: #fff; }
-.modal-media > img { object-fit: contain; background: #fff; }
-.gallery-thumb img { object-fit: contain; background: #fff; }
+/* Modal de produto: foto contida, sem estourar a tela no desktop. */
+.modal-media > img { width: 100%; aspect-ratio: 1 / 1; max-height: 420px; object-fit: contain; background: #fff; }
+/* Miniaturas da galeria, relacionados e categorias: quadrados pequenos e contidos. */
+.gallery-thumb { width: 60px; height: 60px; }
+.gallery-thumb img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.related-card img { width: 100%; aspect-ratio: 1 / 1; max-height: 160px; object-fit: contain; background: #fff; }
+.ct-photo img { width: 100%; height: 100%; object-fit: contain; }
+/* Desktop: carrosseis com cards um pouco mais compactos, para a foto nao dominar. */
+@media (min-width: 1024px) {
+  #bestSellerGrid .product-card, #flashGrid .product-card, #videoGrid .product-card { flex: 0 0 260px; }
+  .hero-stage { min-height: 280px; }
+}
 
 /* ---------- Layout/texto recuperado na vitrine nova (public/) ---------- */
 .how-to-buy .steps li, .steps li { border-top: 3px solid var(--kairos-orange); border-radius: var(--kairos-radius-lg); }

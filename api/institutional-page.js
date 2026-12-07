@@ -114,7 +114,7 @@ function sendPage(res, status, title, content, description = content, pageKey = 
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:url" content="${escapeHtml(url)}">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="${SITE_URL}/assets/banner-kairos-claro-1.png">
+  <meta property="og:image" content="${SITE_URL}/assets/kairos-hero-abertura.webp">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="${escapeHtml(url)}">
   <link rel="canonical" href="${escapeHtml(url)}">

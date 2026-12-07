@@ -31,7 +31,7 @@ async function findProduct(slug) {
 function injectProductMeta(html, product, slug, siteUrl) {
   const title = cleanText(product.title, 180);
   const description = cleanText(product.short_description || product.description || "Produto Kairos Shopping", 180);
-  const image = absoluteUrl(product.image_url || "/assets/banner-kairos-claro-1.png", siteUrl);
+  const image = absoluteUrl(product.image_url || "/assets/kairos-hero-abertura.webp", siteUrl);
   const url = `${siteUrl}/produto/${encodeURIComponent(slug)}`;
   const category = cleanText(product.category || "Produtos", 100);
   const jsonLd = {
@@ -90,7 +90,7 @@ function absoluteUrl(value, siteUrl) {
   try {
     return new URL(value || "/", siteUrl).href;
   } catch {
-    return `${siteUrl}/assets/banner-kairos-claro-1.png`;
+    return `${siteUrl}/assets/kairos-hero-abertura.webp`;
   }
 }
 
