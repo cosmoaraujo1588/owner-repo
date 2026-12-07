@@ -858,14 +858,15 @@ html.kairos-natal section.hero::before {
    de Natal tem que ser o PRIMEIRO slide do carrossel.
    ========================================================================== */
 
-/* --- Hero mais baixo no desktop: 380px, sem cortar titulo, selo ou
-   produtos. object-fit: contain mostra a imagem/video inteiros sobre o
-   fundo preto da loja. No celular (<=760px) nao muda nada. --- */
+/* --- Hero no desktop: 380px de altura, largura total sem faixas pretas
+   nas laterais. object-fit: cover preenche toda a largura do slide
+   (o corte e so em cima/embaixo, o texto central do banner fica visivel).
+   Altura nao muda (380px). No celular (<=760px) nao muda nada. --- */
 @media (min-width: 761px) {
   .banner-slide, .hero-slide { height: 380px; background: var(--kairos-ink); }
   .banner-slide picture, .hero-slide picture { display: block; height: 100%; background: var(--kairos-ink); }
   .banner-slide img, .banner-slide video, .hero-slide img, .hero-slide video {
-    width: 100%; height: 380px; object-fit: contain; background: var(--kairos-ink);
+    width: 100%; height: 380px; object-fit: cover; object-position: center; background: var(--kairos-ink);
   }
 }
 
