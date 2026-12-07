@@ -900,3 +900,12 @@ html.kairos-natal section.hero::before {
 @media (max-width: 760px) {
   .site-header .brand img.logo-kairos { max-width: 210px; }
 }
+
+/* CABECALHO 980px: em janelas de computador mais estreitas a pesquisa ainda
+   cobria o "g" final de "Shopping". A logo encolhe um pouco e a pesquisa
+   aceita menos largura minima, sem mudar logo, cores ou texto. */
+@media (min-width: 761px) and (max-width: 1200px) {
+  .site-header .brand img.logo-kairos { height: 36px; max-width: 210px; }
+  .header-main { grid-template-columns: auto minmax(180px, 1fr) auto; gap: 12px; }
+  .header-main > * { min-width: 0; }
+}
