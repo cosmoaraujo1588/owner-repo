@@ -171,13 +171,21 @@
       var snow = document.createElement("div");
       snow.className = "kairos-snow";
       snow.setAttribute("aria-hidden", "true");
+      /* Neve colorida de Natal: flocos e estrelinhas em vermelho, verde
+         e dourado neon, com brilho — visiveis tambem nas partes brancas
+         da pagina, no computador e no celular. */
+      var snowColors = ["#ff3b30", "#22c55e", "#ffd166", "#ff5e5e", "#4ade80", "#ffffff"];
+      var snowShapes = ["❄", "✦", "★", "❄", "✦"];
       for (var i = 0; i < flakes; i++) {
         var flake = document.createElement("span");
-        flake.textContent = "❄";
+        var snowColor = snowColors[i % snowColors.length];
+        flake.textContent = snowShapes[Math.floor(Math.random() * snowShapes.length)];
         flake.style.left = (Math.random() * 100).toFixed(1) + "%";
         flake.style.animationDuration = (9 + Math.random() * 8).toFixed(1) + "s";
         flake.style.animationDelay = (-Math.random() * 12).toFixed(1) + "s";
-        flake.style.fontSize = (10 + Math.random() * 10).toFixed(0) + "px";
+        flake.style.fontSize = (12 + Math.random() * 10).toFixed(0) + "px";
+        flake.style.color = snowColor;
+        flake.style.textShadow = "0 0 6px " + snowColor + ", 0 0 14px " + snowColor;
         snow.appendChild(flake);
       }
       document.body.appendChild(snow);
