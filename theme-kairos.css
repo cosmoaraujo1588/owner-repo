@@ -251,3 +251,121 @@ body.admin-body .admin-login-submit:hover { background: var(--kairos-orange-d); 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ==========================================================================
+   CORRECAO-REGRESSOES (branch correcao-regressoes, 2026-12-06)
+   Causas encontradas na auditoria contra o site no ar (que serve public/):
+   1) A faixa "Frete gratis" empilhava no mobile porque a home de public/
+      carrega SO store.css + theme-kairos.css — as regras .marquee-track
+      (flex, overflow hidden, animacao) existiam SO em styles.css, que a
+      home de public/ NAO carrega. Recriadas aqui, no tema que carrega por
+      ultimo nas duas copias.
+   2) Rolagem horizontal: carrosseis (.scroller) com margem negativa e
+      trilhos sem limite de largura. Trava global com overflow-x:clip e
+      min-width:0 nos containers, sem quebrar o scroll interno dos
+      carrosseis.
+   3) Painel /admin: styles.css colapsa a lateral em barra horizontal a
+      partir de 1024px (.admin-shell 1 coluna, .admin-nav flex com
+      overflow-x). Aqui a lateral volta ate 768px; abaixo disso vira
+      gaveta (drawer) acionada pelo botao Menu, como ja era.
+   4) Banner: corrigido em app.js (normalizeBanners) — ver comentario la.
+   ========================================================================== */
+
+/* ---------- Trava de rolagem horizontal (pagina; carrosseis seguem rolando dentro) ---------- */
+html, body { overflow-x: clip; }
+@supports not (overflow: clip) { html, body { overflow-x: hidden; } }
+body { max-width: 100vw; }
+img, video, svg, iframe { max-width: 100%; }
+.mk-top, .block, .benefits, .catalog-layout, .catalog-results, .site-header, .site-footer { min-width: 0; max-width: 100vw; }
+.category-rail, .subcategory-rail, .dept-links, .dept-menu { max-width: 100%; min-width: 0; }
+
+/* ---------- Faixa Frete Gratis: marquee de verdade (faltava na home de public/) ---------- */
+.utility-bar, #promoBar { overflow: hidden; min-height: 38px; }
+.utility-bar .marquee-track, #promoBar .marquee-track, .top-strip .marquee-track {
+  display: flex; width: max-content; gap: 42px; align-items: center;
+  min-height: 38px; padding: 0 18px; font-weight: 800; text-transform: uppercase;
+  white-space: nowrap; animation: marquee var(--marquee-speed, 22s) linear infinite;
+}
+.utility-bar .marquee-track span, #promoBar .marquee-track span, .top-strip .marquee-track span { flex: none; white-space: nowrap; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* O ::after duplicava "Frete gratis • Rastreio • Compra segura" apos CADA span. */
+.top-strip span::after { content: ""; }
+
+/* ---------- Beneficios no mobile: sempre 2 colunas, nunca empilhado 1 a 1 ---------- */
+@media (max-width: 900px) {
+  .benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .benefits > div { min-width: 0; border-radius: 10px; }
+}
+@media (max-width: 760px) {
+  .benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0 var(--gut); margin-top: 8px; }
+  .benefits > div { padding: 10px; gap: 8px; min-width: 0; }
+  .benefits .ic { width: 20px; height: 20px; flex: none; }
+  .benefits span { font-size: .68rem; line-height: 1.3; overflow-wrap: break-word; }
+  .benefits strong { font-size: .78rem; }
+  /* Carrosseis sem margem negativa (era o que empurrava a pagina para o lado). */
+  .scroller, #bestSellerGrid, #flashGrid, #videoGrid { margin-inline: 0; padding: 0 2px 6px; max-width: 100%; }
+  .scroller .product-card { flex-basis: 44%; }
+  /* Categorias alinhadas a tela: menu em 2 colunas, trilhos sem estourar. */
+  .dept-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .dept-menu { left: 0; right: 0; padding: 16px; }
+  .category-chip, .subcategory-chip { flex: none; }
+  .catalog-filters { flex-wrap: wrap; }
+  .catalog-filters select { min-width: 0; }
+  .block-head { flex-wrap: wrap; }
+}
+@media (max-width: 380px) {
+  .benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .benefits .ic { width: 18px; height: 18px; }
+  .benefits span { font-size: .64rem; }
+  .benefits strong { font-size: .74rem; }
+}
+
+/* ---------- Fotos dos produtos: proporcao fixa 1:1, foto original, sem distorcer ---------- */
+.pc-media { aspect-ratio: 1 / 1; background: #fff; }
+.pc-media img, .product-card .product-image-wrap img, .side-tile img {
+  width: 100%; height: 100%; object-fit: contain; background: #fff;
+}
+.pc-media img { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); }
+.stage-photo img { object-fit: contain; background: #fff; }
+.modal-media > img { object-fit: contain; background: #fff; }
+.gallery-thumb img { object-fit: contain; background: #fff; }
+
+/* ---------- Layout/texto recuperado na vitrine nova (public/) ---------- */
+.how-to-buy .steps li, .steps li { border-top: 3px solid var(--kairos-orange); border-radius: var(--kairos-radius-lg); }
+.steps li b, .steps li strong { background: var(--kairos-ink); color: var(--kairos-gold-l); }
+.block-head h2, .block h2 { letter-spacing: -0.02em; }
+.catalog-head { flex-wrap: wrap; gap: 10px; }
+.see-all { color: var(--kairos-orange-d); }
+
+/* ---------- Painel /admin: lateral ate 768px, gaveta abaixo disso ---------- */
+@media (max-width: 1024px) {
+  body.admin-body .admin-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
+  body.admin-body .admin-sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  body.admin-body .admin-nav { display: grid; gap: 4px; overflow: visible; }
+  body.admin-body .admin-nav button { flex: none; white-space: normal; text-align: left; }
+  body.admin-body .admin-main { min-width: 0; }
+}
+@media (max-width: 768px) {
+  body.admin-body .admin-shell { grid-template-columns: minmax(0, 1fr); }
+  body.admin-body .admin-sidebar {
+    position: fixed; inset: 0 auto 0 0; z-index: 120; display: none;
+    width: min(320px, 88vw); height: 100vh; overflow-y: auto;
+    box-shadow: 20px 0 50px rgba(15, 23, 42, 0.32);
+  }
+  body.admin-body.admin-menu-open .admin-sidebar { display: block; }
+  body.admin-body .admin-nav { display: grid; overflow: visible; }
+  body.admin-body .admin-main { min-width: 0; padding: 14px; }
+  body.admin-body .admin-top { flex-direction: column; align-items: flex-start; }
+  body.admin-body .table-wrap { overflow-x: auto; }
+  body.admin-body .admin-card, body.admin-body .metric-card { max-width: 100%; min-width: 0; }
+  body.admin-body .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- Enquadramento web: nada escapa da tela, sem rolagem lateral ---------- */
+html, body, main, .mk-top, .mk-hero, .catalog-layout, .product-grid, .scroller { max-width: 100vw; }
+img, video, svg, iframe { max-width: 100%; }
+.product-card, .pc-media, .block, .section-block { min-width: 0; max-width: 100%; }
+@media (min-width: 769px) {
+  .mk-hero, .hero-stage, .banner-strip { max-width: 100%; overflow: hidden; }
+  .scroller { overflow-x: auto; scrollbar-width: thin; }
+}

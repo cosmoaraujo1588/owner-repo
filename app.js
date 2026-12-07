@@ -11,17 +11,20 @@
       link: "#produtos",
       active: true,
       order: 1
-    },
-    {
-      id: "kairos-claro-2",
-      title: "Kairos Shopping",
-      desktopImage: "./assets/banner-kairos-claro-2.png",
-      mobileImage: "./assets/banner-kairos-claro-2.png",
-      link: "#produtos",
-      active: true,
-      order: 2
     }
-  ];
+  ];;
+  // CORRECAO-REGRESSOES: a imagem de abertura aprovada e o primeiro banner
+  // SEMPRE — os banners vindos do Supabase (settings.banners) ignoravam o
+  // DEFAULT_HERO_BANNERS e o banner antigo continuava no ar.
+  const HERO_OPENING_BANNER = {
+    id: "kairos-hero-abertura",
+    title: "Kairos Shopping",
+    desktopImage: "./assets/kairos-hero-abertura.webp",
+    mobileImage: "./assets/kairos-hero-abertura.webp",
+    link: "#produtos",
+    active: true,
+    order: 0
+  };
   const FAVORITES_KEY = "kairos:favorites";
   const CART_KEY = "kairos:cart";
   const SESSION_KEY = "kairos:session";
@@ -374,7 +377,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
           ${desktopVideo || mobileVideo ? bannerVideoMarkup(desktopVideo, mobileVideo, desktop, banner.title) : `
             <picture>
               <source media="(max-width: 640px)" srcset="${escapeHtml(mobile)}">
-              <img src="${escapeHtml(desktop)}" alt="${escapeHtml(banner.title || "Banner Kairos Shopping")}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} onerror="this.onerror=null;this.src='./assets/banner-kairos-claro-1.png'">
+              <img src="${escapeHtml(desktop)}" alt="${escapeHtml(banner.title || "Banner Kairos Shopping")}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} onerror="this.onerror=null;this.src='./assets/kairos-hero-abertura.webp'">
             </picture>
           `}
         </a>
@@ -394,7 +397,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
 
   function bannerVideoMarkup(desktopVideo, mobileVideo, poster, title) {
     return `
-      <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="${escapeHtml(poster || "./assets/banner-kairos-claro-1.png")}" aria-label="${escapeHtml(title || "Banner Kairos Shopping")}">
+      <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="${escapeHtml(poster || "./assets/kairos-hero-abertura.webp")}" aria-label="${escapeHtml(title || "Banner Kairos Shopping")}">
         ${mobileVideo ? `<source media="(max-width: 640px)" src="${escapeHtml(mobileVideo)}">` : ""}
         <source src="${escapeHtml(desktopVideo || mobileVideo)}">
       </video>
@@ -878,8 +881,8 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       siteUrl: settings.siteUrl || "",
       whatsappGroupUrl: settings.whatsappGroupUrl || settings.social?.whatsappGroupUrl || WHATSAPP_GROUP_URL,
       logoUrl: settings.logoUrl || "./assets/logo-kairos-oficial.png",
-      bannerUrl: settings.bannerUrl || "./assets/banner-kairos-claro-1.png",
-      bannerMobileUrl: settings.bannerMobileUrl || settings.bannerUrl || "./assets/banner-kairos-claro-1.png",
+      bannerUrl: settings.bannerUrl || "./assets/kairos-hero-abertura.webp",
+      bannerMobileUrl: settings.bannerMobileUrl || settings.bannerUrl || "./assets/kairos-hero-abertura.webp",
       bannerVideoUrl: settings.bannerVideoUrl || "",
       bannerMobileVideoUrl: settings.bannerMobileVideoUrl || "",
       banners: Array.isArray(settings.banners) ? settings.banners : [],
@@ -1110,8 +1113,9 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     const active = (state.settings.banners || [])
       .filter((banner) => banner && banner.active !== false)
       .sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
-    if (active.length) return active.slice(0, 4);
-    return DEFAULT_HERO_BANNERS;
+    // Banner unico aprovado: so a imagem de abertura. O banner antigo
+    // (claro-2 / Supabase) foi removido a pedido do dono da loja.
+    return [HERO_OPENING_BANNER];
   }
 
   function applyProductSeo(product) {
@@ -1119,7 +1123,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     setMeta("description", product ? (product.shortDescription || product.description || "Produto Kairos Shopping").slice(0, 155) : "Compre produtos selecionados na Kairos Shopping. Frete gratis para todo o Brasil, pedido com rastreamento e checkout externo oficial por produto.");
     setMeta("og:title", product ? product.title : "Kairos Shopping", true);
     setMeta("og:description", product ? (product.shortDescription || product.description || "Produto Kairos Shopping").slice(0, 180) : "Tudo que voce procura, em um so lugar. Produtos selecionados, frete gratis e rastreamento.", true);
-    setMeta("og:image", absoluteUrl(product?.image || "./assets/banner-kairos-claro-1.png"), true);
+    setMeta("og:image", absoluteUrl(product?.image || "./assets/kairos-hero-abertura.webp"), true);
     const url = product ? productUrl(product) : `${publicSiteUrl()}/`;
     setMeta("og:url", url, true);
     setMeta("twitter:url", url);
@@ -1137,7 +1141,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     try {
       return new URL(value || "/", publicSiteUrl()).href;
     } catch {
-      return `${PUBLIC_SITE_URL}/assets/banner-kairos-claro-1.png`;
+      return `${PUBLIC_SITE_URL}/assets/kairos-hero-abertura.webp`;
     }
   }
 
@@ -1340,7 +1344,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     return `
       <article class="product-card" data-product-id="${escapeHtml(product.id)}">
         <div class="product-image-wrap">
-          <img src="${escapeHtml(product.image || FALLBACK_IMAGE)}" alt="${escapeHtml(product.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'">
+          <img src="${escapeHtml(product.image || FALLBACK_IMAGE)}" alt="${escapeHtml(product.title)}" width="600" height="600" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'">
           <button class="icon-button favorite ${favorite ? "active" : ""}" type="button" data-action="favorite" data-product-id="${escapeHtml(product.id)}" aria-label="Favoritar produto">&#9825;</button>
           ${showBadges ? `<div class="badges">
             ${product.videoUrl ? "<span>Video disponivel</span>" : ""}
