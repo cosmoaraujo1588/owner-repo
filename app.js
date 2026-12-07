@@ -466,6 +466,8 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       <div class="banner-dots" role="tablist" aria-label="Banners">
         ${shown.map((banner, index) => `<button type="button" role="tab" class="${index === state.bannerIndex ? "active" : ""}" data-banner-index="${index}" aria-selected="${index === state.bannerIndex}" aria-label="${escapeHtml(banner.title || "Banner " + (index + 1))}"></button>`).join("")}
       </div>
+    ` : "") + (shown.some((banner) => banner.videoUrl || banner.desktopVideoUrl || banner.mobileVideoUrl) ? `
+      <button type="button" class="banner-sound" data-banner-sound aria-label="Ativar som do vídeo" hidden>Ativar som</button>
     ` : "");
     els.heroCarousel.querySelectorAll("[data-banner-nav]").forEach((btn) => btn.addEventListener("click", (event) => {
       event.preventDefault();
@@ -477,7 +479,33 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       setBannerSlide(Number(dot.dataset.bannerIndex));
       startBannerTimer();
     }));
-    els.heroCarousel.onmouseenter = () => { if (state.bannerTimer) clearInterval(state.bannerTimer); };
+    // Botao de som do video: o video comeca mudo (regra do navegador
+    // para autoplay); o visitante toca para ouvir a voz do CTA.
+    const soundBtn = els.heroCarousel.querySelector("[data-banner-sound]");
+    if (soundBtn) soundBtn.addEventListener("click", (event) => {
+      event.preventDefault();
+      const video = els.heroCarousel.querySelector(".hero-slide.active video");
+      if (!video) return;
+      video.muted = !video.muted;
+      soundBtn.textContent = video.muted ? "Ativar som" : "Silenciar";
+      soundBtn.setAttribute("aria-pressed", String(!video.muted));
+      if (!video.muted) video.play().catch(() => {});
+    });
+    // Som automatico na primeira interacao: o navegador bloqueia autoplay
+    // com som, mas depois que o visitante toca, rola ou clica na pagina,
+    // o video do slide ativo ja comeca com som; o botao vira "Silenciar".
+    const unmuteOnFirstInteraction = () => {
+      const video = els.heroCarousel.querySelector(".hero-slide.active video");
+      const btn = els.heroCarousel.querySelector("[data-banner-sound]");
+      if (video && video.muted) {
+        video.muted = false;
+        video.play().catch(() => {});
+        if (btn) { btn.textContent = "Silenciar"; btn.setAttribute("aria-pressed", "true"); }
+      }
+    };
+    ["pointerdown", "touchstart", "keydown", "wheel"].forEach((evt) => document.addEventListener(evt, unmuteOnFirstInteraction, { once: true, passive: true }));
+
+    els.heroCarousel.onmouseenter = () => stopBannerTimer();
     els.heroCarousel.onmouseleave = () => startBannerTimer();
     setBannerSlide(state.bannerIndex);
     startBannerTimer();
@@ -498,11 +526,25 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       dot.classList.toggle("active", on);
       dot.setAttribute("aria-selected", String(on));
     });
+    // Botao de som so aparece no slide de video; o rotulo acompanha o
+    // estado (mudo ou com som) do video ativo.
+    const soundBtn = els.heroCarousel.querySelector("[data-banner-sound]");
+    if (soundBtn) {
+      const video = els.heroCarousel.querySelector(".hero-slide.active video");
+      soundBtn.hidden = !video;
+      if (video) {
+        soundBtn.textContent = video.muted ? "Ativar som" : "Silenciar";
+        soundBtn.setAttribute("aria-pressed", String(!video.muted));
+      }
+    }
   }
 
+  // HERO-VIDEO-PRIMEIRO: sem "loop" — o video precisa terminar para o
+  // carrossel avancar no evento 'ended' (ver startBannerTimer). Com
+  // loop o video nunca terminaria e o slide ficaria preso nele.
   function bannerVideoMarkup(desktopVideo, mobileVideo, poster, title) {
     return `
-      <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="${escapeHtml(poster || "./assets/capa-kairos-2026.webp")}" aria-label="${escapeHtml(title || "Banner Kairos Shopping")}">
+      <video class="hero-video" autoplay muted playsinline preload="metadata" poster="${escapeHtml(poster || "./assets/capa-kairos-2026.webp")}" aria-label="${escapeHtml(title || "Banner Kairos Shopping")}">
         ${mobileVideo ? `<source media="(max-width: 640px)" src="${escapeHtml(mobileVideo)}">` : ""}
         <source src="${escapeHtml(desktopVideo || mobileVideo)}">
       </video>
@@ -1270,7 +1312,15 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       if (imageKey) seenImages.add(imageKey);
       return true;
     });
-    return [HERO_OPENING_BANNER, ...panel].slice(0, 5);
+    // HERO-VIDEO-PRIMEIRO: slides de video primeiro (o video de Natal
+    // abre o carrossel; a capa passa a ser o segundo slide). Entre videos
+    // mantem a ordem do painel. O sort do JS e estavel, entao a ordem
+    // relativa dentro de cada grupo nao muda. A ordem dos banners no
+    // painel NAO muda — so a ordem de exibicao no carrossel.
+    const isVideoBanner = (banner) => Boolean(banner.videoUrl || banner.desktopVideoUrl || banner.mobileVideoUrl);
+    const ordered = [HERO_OPENING_BANNER, ...panel];
+    ordered.sort((a, b) => Number(isVideoBanner(b)) - Number(isVideoBanner(a)));
+    return ordered.slice(0, 5);
   }
 
   // Config do carrossel salva no painel (settings.carousel): intervalo em
@@ -1287,10 +1337,36 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     };
   }
 
+  function stopBannerTimer() {
+    if (state.bannerTimer) { clearInterval(state.bannerTimer); clearTimeout(state.bannerTimer); state.bannerTimer = null; }
+  }
+
+  // HERO-VIDEO-PRIMEIRO: slide de imagem avanca no intervalo do painel
+  // (padrao 5s); slide de video toca ate o fim (a voz do CTA em
+  // portugues) e avanca no evento 'ended'. Se o video falhar ao carregar,
+  // avanca no intervalo normal; e ha um teto de seguranca para o
+  // carrossel nunca travar num slide.
   function startBannerTimer() {
-    if (state.bannerTimer) clearInterval(state.bannerTimer);
+    stopBannerTimer();
     const cfg = carouselConfig();
     if (!cfg.enabled || !cfg.autoplay || normalizeBanners().length < 2) return;
+    const slide = els.heroCarousel && els.heroCarousel.querySelector(".hero-slide.active");
+    const video = slide && slide.querySelector("video");
+    if (video) {
+      const advance = () => { setBannerSlide(state.bannerIndex + 1); startBannerTimer(); };
+      video.onended = advance;
+      const onFail = () => {
+        const current = els.heroCarousel && els.heroCarousel.querySelector(".hero-slide.active");
+        if (!current || !current.contains(video)) return;
+        stopBannerTimer();
+        state.bannerTimer = setTimeout(advance, cfg.interval * 1000);
+      };
+      video.onerror = onFail;
+      video.querySelectorAll("source").forEach((source) => { source.onerror = onFail; });
+      const durationMs = Number(video.duration) > 0 ? video.duration * 1000 : 15000;
+      state.bannerTimer = setTimeout(advance, durationMs + 5000);
+      return;
+    }
     state.bannerTimer = setInterval(() => setBannerSlide(state.bannerIndex + 1), cfg.interval * 1000);
   }
 
