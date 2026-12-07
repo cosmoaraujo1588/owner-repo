@@ -858,14 +858,15 @@ html.kairos-natal section.hero::before {
    de Natal tem que ser o PRIMEIRO slide do carrossel.
    ========================================================================== */
 
-/* --- Hero mais baixo no desktop: 380px, sem cortar titulo, selo ou
-   produtos. object-fit: contain mostra a imagem/video inteiros sobre o
-   fundo preto da loja. No celular (<=760px) nao muda nada. --- */
+/* --- Hero no desktop: 380px de altura, largura total sem faixas pretas
+   nas laterais. object-fit: cover preenche toda a largura do slide
+   (o corte e so em cima/embaixo, o texto central do banner fica visivel).
+   Altura nao muda (380px). No celular (<=760px) nao muda nada. --- */
 @media (min-width: 761px) {
   .banner-slide, .hero-slide { height: 380px; background: var(--kairos-ink); }
   .banner-slide picture, .hero-slide picture { display: block; height: 100%; background: var(--kairos-ink); }
   .banner-slide img, .banner-slide video, .hero-slide img, .hero-slide video {
-    width: 100%; height: 380px; object-fit: contain; background: var(--kairos-ink);
+    width: 100%; height: 380px; object-fit: cover; object-position: center; background: var(--kairos-ink);
   }
 }
 
@@ -901,11 +902,14 @@ html.kairos-natal section.hero::before {
   .site-header .brand img.logo-kairos { max-width: 210px; }
 }
 
-/* CABECALHO 980px: em janelas de computador mais estreitas a pesquisa ainda
-   cobria o "g" final de "Shopping". A logo encolhe um pouco e a pesquisa
-   aceita menos largura minima, sem mudar logo, cores ou texto. */
+/* CABECALHO: em janelas de computador ate 1200px a pesquisa desce para
+   uma segunda linha em largura total — a marca fica com a linha inteira
+   e o nome "Kairos Shopping" nunca mais fica atras da pesquisa, em
+   nenhuma largura. Logo, cores e texto nao mudam. No celular nao muda. */
 @media (min-width: 761px) and (max-width: 1200px) {
-  .site-header .brand img.logo-kairos { height: 36px; max-width: 210px; }
-  .header-main { grid-template-columns: auto minmax(180px, 1fr) auto; gap: 12px; }
+  .header-main { grid-template-columns: auto 1fr; grid-template-areas: "brand actions" "search search"; gap: 10px 12px; }
+  .header-main .brand { grid-area: brand; }
+  .header-main .search { grid-area: search; max-width: none; }
+  .header-main .header-actions { grid-area: actions; }
   .header-main > * { min-width: 0; }
 }
