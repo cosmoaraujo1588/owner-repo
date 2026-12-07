@@ -505,9 +505,9 @@ img, video, svg, iframe { max-width: 100%; }
 #footerPromoBar { display: block; width: 100%; max-width: none; border-radius: 0; margin: 0; }
 
 /* Logo Kairós (capa-e-logo): lockup largo, nunca circulo 52x52. */
-.site-header .brand img.logo-kairos, .site-footer img.logo-kairos, .pp-topbar .brand img.logo-kairos { width: auto; max-width: 220px; height: 43px; border: 0; border-radius: 0; background: transparent; object-fit: contain; }
-.site-footer .footer-brand img.logo-kairos { height: 48px; }
-@media (max-width: 760px) { .site-header .brand img.logo-kairos, .pp-topbar .brand img.logo-kairos { height: 36px; } }
+.site-header .brand img.logo-kairos, .site-footer img.logo-kairos, .pp-topbar .brand img.logo-kairos { width: auto; max-width: 230px; height: 54px; border: 0; border-radius: 0; background: transparent; object-fit: contain; }
+.site-footer .footer-brand img.logo-kairos { height: 54px; }
+@media (max-width: 760px) { .site-header .brand img.logo-kairos, .pp-topbar .brand img.logo-kairos { height: 40px; } }
 
 /* ==========================================================================
    COMPARTILHAMENTO E BOTÕES DE COMPRA — destaque preto/laranja
@@ -902,14 +902,11 @@ html.kairos-natal section.hero::before {
   .site-header .brand img.logo-kairos { max-width: 210px; }
 }
 
-/* CABECALHO: em janelas de computador ate 1200px a pesquisa desce para
-   uma segunda linha em largura total — a marca fica com a linha inteira
-   e o nome "Kairos Shopping" nunca mais fica atras da pesquisa, em
-   nenhuma largura. Logo, cores e texto nao mudam. No celular nao muda. */
+/* CABECALHO 980px: em janelas de computador mais estreitas a pesquisa ainda
+   cobria o "g" final de "Shopping". A logo encolhe um pouco e a pesquisa
+   aceita menos largura minima, sem mudar logo, cores ou texto. */
 @media (min-width: 761px) and (max-width: 1200px) {
-  .header-main { grid-template-columns: auto 1fr; grid-template-areas: "brand actions" "search search"; gap: 10px 12px; }
-  .header-main .brand { grid-area: brand; }
-  .header-main .search { grid-area: search; max-width: none; }
-  .header-main .header-actions { grid-area: actions; }
+  .site-header .brand img.logo-kairos { height: 36px; max-width: 210px; }
+  .header-main { grid-template-columns: auto minmax(180px, 1fr) auto; gap: 12px; }
   .header-main > * { min-width: 0; }
 }
