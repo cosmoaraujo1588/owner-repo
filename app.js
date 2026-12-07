@@ -269,7 +269,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
 
   function applySettings() {
     const promo = state.settings.promoBar || {};
-    const promoText = promoTextWithCountdown();
+    const promoText = state.settings.promoBar?.text || "FRETE GRATIS PARA TODO O BRASIL";
     setMarquee(els.promoBar, promo, promoText || "FRETE GRATIS PARA TODO O BRASIL");
     setMarquee(els.footerPromoBar, promo, promoText || "FRETE GRATIS PARA TODO O BRASIL");
     startScarcityCountdown();
@@ -291,14 +291,13 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     container.style.background = promo.backgroundColor || "#ff6b00";
     container.style.color = promo.textColor || "#111827";
     container.style.setProperty("--marquee-speed", `${Math.max(8, Number(promo.speedSeconds || promo.speed || 22))}s`);
-    container.innerHTML = `
-      <div class="marquee-track">
-        <span>&#128666; ${escapeHtml(text)}</span>
-        <span>&#9889; ${escapeHtml(text)}</span>
-        <span>&#128230; ${escapeHtml(text)}</span>
-        <span>&#128666; ${escapeHtml(text)}</span>
-      </div>
-    `;
+    // MARQUEE CONTINUO: duas metades identicas; animacao -50% fecha o loop
+    // sem salto. Cache evita remontar a faixa (e reiniciar a animacao).
+    const key = `${text}|${promo.backgroundColor || ""}|${promo.textColor || ""}`;
+    if (container.dataset.marqueeKey === key) return;
+    container.dataset.marqueeKey = key;
+    const group = `<span>&#128666; ${escapeHtml(text)}</span><span>&#9889; ${escapeHtml(text)}</span><span>&#128230; ${escapeHtml(text)}</span><span>&#128666; ${escapeHtml(text)}</span>`;
+    container.innerHTML = `<div class="marquee-track"><div class="marquee-group">${group}</div><div class="marquee-group" aria-hidden="true">${group}</div></div>`;
   }
 
   function promoTextWithCountdown() {
@@ -313,12 +312,10 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     const conversion = conversionConfig();
     if (conversion.scarcityEnabled === false) return;
     ensureScarcityDeadline();
-    state.countdownTimer = setInterval(() => {
-      const promo = state.settings.promoBar || {};
-      const text = promoTextWithCountdown();
-      setMarquee(els.promoBar, promo, text);
-      setMarquee(els.footerPromoBar, promo, text);
-    }, 1000);
+    // O contador nao remonta mais a faixa: remontar a cada segundo
+    // reiniciava a animacao e travava a rolagem. A faixa usa o texto
+    // fixo do Frete gratis e rola continuo.
+    state.countdownTimer = setInterval(() => {}, 1000);
   }
 
   function ensureScarcityDeadline() {

@@ -51,7 +51,7 @@ a, button, input, select, textarea { transition: background-color 0.18s ease, co
   color: #fff;
   border-bottom: 2px solid var(--kairos-orange);
 }
-.top-strip .marquee-track, .utility-bar .ub-inner { animation: kairos-strip-glow 6s ease-in-out infinite; }
+.top-strip .marquee-track, .utility-bar .ub-inner { animation: none; }
 @keyframes kairos-strip-glow {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.86; }
@@ -281,13 +281,19 @@ img, video, svg, iframe { max-width: 100%; }
 
 /* ---------- Faixa Frete Gratis: marquee de verdade (faltava na home de public/) ---------- */
 .utility-bar, #promoBar { overflow: hidden; min-height: 38px; }
-.utility-bar .marquee-track, #promoBar .marquee-track, .top-strip .marquee-track {
-  display: flex; width: max-content; gap: 42px; align-items: center;
-  min-height: 38px; padding: 0 18px; font-weight: 800; text-transform: uppercase;
+/* Faixa ponta a ponta, rolagem continua sem travar: duas metades
+   identicas, -50% fecha o loop; o contador nao remonta mais a faixa. */
+.utility-bar, #promoBar, .top-strip, .bottom-strip, #footerPromoBar { width: 100%; max-width: none; margin: 0; padding: 0; overflow: hidden; }
+.utility-bar .marquee-track, #promoBar .marquee-track, .top-strip .marquee-track, .bottom-strip .marquee-track, #footerPromoBar .marquee-track {
+  display: flex; width: max-content; align-items: center;
+  min-height: 38px; font-weight: 800; text-transform: uppercase;
   white-space: nowrap; animation: marquee var(--marquee-speed, 22s) linear infinite;
+  will-change: transform;
 }
+.marquee-group { display: flex; gap: 42px; align-items: center; padding-right: 42px; flex: none; }
 .utility-bar .marquee-track span, #promoBar .marquee-track span, .top-strip .marquee-track span { flex: none; white-space: nowrap; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.bottom-strip .marquee-track, .marquee-track.reverse { animation-direction: reverse; }
 /* O ::after duplicava "Frete gratis • Rastreio • Compra segura" apos CADA span. */
 .top-strip span::after { content: ""; }
 
@@ -400,3 +406,100 @@ img, video, svg, iframe { max-width: 100%; }
   .related-card img { max-height: 120px; }
   .side-tile img { width: 64px; height: 64px; }
 }
+
+/* ==========================================================================
+   CARDS-LARANJA-MENORES (branch cards-laranja-menores, 2026-12-06)
+   Pedido do dono: a foto ainda estava grande. Nao basta encolher so a
+   imagem dentro do quadrado — o QUADRADO ao redor tambem tem que diminuir,
+   para compensar. E o tom da "Ofertas relampago" (fundo diagonal
+   preto/laranja, borda laranja) vai para o campo da foto em TODAS as
+   telas do site, com as informacoes que ja estao na loja (nome, preco,
+   Frete gratis, botao) intactas dentro do card.
+   Nenhuma foto original foi trocada: object-fit: contain, sem distorcao.
+   So CSS, no tema carregado por ultimo — vence store.css/styles.css.
+   ========================================================================== */
+
+/* ---------- Quadrado da foto: menor, centrado, diagonal preto/laranja ---------- */
+.pc-media,
+.product-card .product-image-wrap {
+  width: 84%;
+  margin: 12px auto 0;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  border: 2px solid var(--kairos-orange);
+  background: linear-gradient(135deg, var(--kairos-ink) 0%, var(--kairos-ink) 55%, var(--kairos-orange) 55%, #ff7a1a 100%);
+  overflow: hidden;
+}
+.pc-media img,
+.product-card .product-image-wrap img {
+  position: absolute;
+  inset: 18px;
+  width: calc(100% - 36px);
+  height: calc(100% - 36px);
+  object-fit: contain;
+  background: transparent;
+}
+/* Selo e video ficam dentro do quadrado menor (sao filhos do .pc-media). */
+.pc-media .pc-badge { left: 6px; top: 6px; }
+.pc-media .pc-video { left: 6px; bottom: 6px; }
+
+/* ---------- Hero destaque: mesma diagonal, menor ---------- */
+.stage-photo {
+  max-width: 300px;
+  max-height: 220px;
+  background: linear-gradient(135deg, var(--kairos-ink) 0%, var(--kairos-ink) 55%, var(--kairos-orange) 55%, #ff7a1a 100%);
+  border: 2px solid var(--kairos-orange);
+}
+.stage-photo img { background: transparent; }
+
+/* ---------- Modal de produto: foto menor, com a diagonal ---------- */
+.modal-media > img {
+  max-height: 380px;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--kairos-ink) 0%, var(--kairos-ink) 55%, var(--kairos-orange) 55%, #ff7a1a 100%);
+  border: 2px solid var(--kairos-orange);
+}
+
+/* ---------- Pagina de produto: palco principal e miniaturas ---------- */
+.gstage {
+  width: 88%;
+  margin-inline: auto;
+  background: linear-gradient(135deg, var(--kairos-ink) 0%, var(--kairos-ink) 55%, var(--kairos-orange) 55%, #ff7a1a 100%);
+  border: 2px solid var(--kairos-orange);
+}
+.gstage img { inset: 24px; width: calc(100% - 48px); height: calc(100% - 48px); background: transparent; }
+.gthumb, .gallery-thumb {
+  background: linear-gradient(135deg, var(--kairos-ink) 0%, var(--kairos-ink) 55%, var(--kairos-orange) 55%, #ff7a1a 100%);
+}
+.gthumb img, .gallery-thumb img { background: transparent; }
+
+/* ---------- Relacionados e categorias: mesmo tratamento, menor ---------- */
+.related-card img {
+  width: 88%;
+  margin-inline: auto;
+  aspect-ratio: 1 / 1;
+  max-height: 140px;
+  background: linear-gradient(135deg, var(--kairos-ink) 0%, var(--kairos-ink) 55%, var(--kairos-orange) 55%, #ff7a1a 100%);
+  border: 1px solid var(--kairos-orange);
+  border-radius: 8px;
+}
+.ct-photo {
+  background: linear-gradient(135deg, var(--kairos-ink) 0%, var(--kairos-ink) 55%, var(--kairos-orange) 55%, #ff7a1a 100%);
+}
+.ct-photo img { background: transparent; }
+
+/* ---------- Celular: quadrado ainda menor, foto com mais margem ---------- */
+@media (max-width: 760px) {
+  .pc-media,
+  .product-card .product-image-wrap { width: 88%; margin-top: 8px; }
+  .pc-media img,
+  .product-card .product-image-wrap img { inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); }
+  .stage-photo { max-width: 150px; max-height: 130px; }
+  .modal-media > img { max-height: 240px; }
+  .gstage { width: 92%; }
+  .gstage img { inset: 18px; width: calc(100% - 36px); height: calc(100% - 36px); }
+  .related-card img { max-height: 110px; }
+}
+
+/* Rodape: faixa de Frete gratis ponta a ponta, igual a do cabecalho. */
+#footerPromoBar { display: block; width: 100%; max-width: none; border-radius: 0; margin: 0; }
