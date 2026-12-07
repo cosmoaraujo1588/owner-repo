@@ -850,3 +850,53 @@ html.kairos-natal section.hero::before {
 @media (max-width: 760px) {
   .mk-side { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+   HERO-VIDEO-PRIMEIRO (branch hero-video-primeiro, 2026-12-07)
+   Pedidos do dono: (1) no computador o banner estava muito alto (~650px,
+   quase metade da tela) e empurrava os produtos para baixo; (2) o video
+   de Natal tem que ser o PRIMEIRO slide do carrossel.
+   ========================================================================== */
+
+/* --- Hero mais baixo no desktop: 380px, sem cortar titulo, selo ou
+   produtos. object-fit: contain mostra a imagem/video inteiros sobre o
+   fundo preto da loja. No celular (<=760px) nao muda nada. --- */
+@media (min-width: 761px) {
+  .banner-slide, .hero-slide { height: 380px; background: var(--kairos-ink); }
+  .banner-slide picture, .hero-slide picture { display: block; height: 100%; background: var(--kairos-ink); }
+  .banner-slide img, .banner-slide video, .hero-slide img, .hero-slide video {
+    width: 100%; height: 380px; object-fit: contain; background: var(--kairos-ink);
+  }
+}
+
+/* --- Botao de som do video. O video do carrossel comeca mudo por regra
+   do navegador para autoplay; o visitante toca no botao para ouvir a
+   voz do CTA em portugues. So aparece no slide de video. --- */
+.banner-sound {
+  position: absolute; top: 10px; right: 10px; z-index: 4;
+  border: 0; border-radius: 99px; padding: 7px 12px; cursor: pointer;
+  background: rgba(11, 11, 12, 0.65); color: #fff;
+  font: inherit; font-size: 0.85rem; font-weight: 700;
+}
+.banner-sound:hover { background: var(--kairos-orange); }
+
+/* ==========================================================================
+   CABECALHO — nome completo da loja sempre visivel ao lado da logo
+   (branch hero-video-primeiro, 2026-12-07)
+   O que estava errado: a palavra "Shopping" sumia atras do campo de
+   pesquisa. Causas: (1) o SVG da logo tinha viewBox de 330 de largura
+   e o texto "Kairos Shopping" passa de 340 com fontes mais largas — a
+   ponta da palavra era cortada na borda do proprio SVG, bem onde comeca
+   a pesquisa (viewBox alargado para 370 em assets/logo-kairos.svg);
+   (2) a grade do cabecalho reservava no minimo 280px para a pesquisa e
+   nao fixava espaco para a marca, espremendo a logo em notebooks mais
+   estreitos. A logo, as cores e o texto do nome nao mudaram.
+   ========================================================================== */
+.site-header .brand { flex: none; min-width: 0; }
+.site-header .brand img.logo-kairos { flex: none; max-width: 250px; }
+@media (min-width: 761px) {
+  .header-main { grid-template-columns: auto minmax(240px, 1fr) auto; }
+}
+@media (max-width: 760px) {
+  .site-header .brand img.logo-kairos { max-width: 210px; }
+}
