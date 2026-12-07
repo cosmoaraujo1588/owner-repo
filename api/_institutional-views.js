@@ -47,6 +47,7 @@ export function contactBody({ whatsapp, email }) {
   return `<section class="hero-card contact">
   <h1>Estamos aqui para ajudar!</h1>
   <p class="lead">Precisa de ajuda com seu pedido ou deseja tirar alguma dúvida? Nossa equipe está pronta para orientar você.</p>
+  <p class="hint">Atendimento: segunda a sexta, das 08h às 18h, e sábado, das 08h às 12h. Frete grátis para todo o Brasil.</p>
 </section>
 <section class="cards" aria-label="Canais de atendimento">
 ${cards.map((c) => `  <article class="card"><span class="card-ic">${icon(c.i)}</span><h2>${c.t}</h2><p>${c.d}</p><div class="card-actions">${c.a}</div></article>`).join("\n")}
