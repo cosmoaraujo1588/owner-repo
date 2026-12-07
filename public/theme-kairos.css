@@ -669,8 +669,8 @@ html.kairos-natal section.hero::before {
 .kairos-snow span {
   position: absolute;
   top: -24px;
-  color: rgba(255, 255, 255, 0.85);
-  text-shadow: 0 0 4px rgba(255, 255, 255, 0.6);
+  color: #fff;
+  text-shadow: 0 0 6px currentColor, 0 0 14px currentColor;
   animation: kairos-snow-fall linear infinite;
   will-change: transform;
 }
