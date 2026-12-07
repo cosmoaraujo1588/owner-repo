@@ -360,3 +360,12 @@ img, video, svg, iframe { max-width: 100%; }
   body.admin-body .admin-card, body.admin-body .metric-card { max-width: 100%; min-width: 0; }
   body.admin-body .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------- Enquadramento web: nada escapa da tela, sem rolagem lateral ---------- */
+html, body, main, .mk-top, .mk-hero, .catalog-layout, .product-grid, .scroller { max-width: 100vw; }
+img, video, svg, iframe { max-width: 100%; }
+.product-card, .pc-media, .block, .section-block { min-width: 0; max-width: 100%; }
+@media (min-width: 769px) {
+  .mk-hero, .hero-stage, .banner-strip { max-width: 100%; overflow: hidden; }
+  .scroller { overflow-x: auto; scrollbar-width: thin; }
+}
