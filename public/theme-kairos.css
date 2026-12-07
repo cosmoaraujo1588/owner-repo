@@ -503,3 +503,322 @@ img, video, svg, iframe { max-width: 100%; }
 
 /* Rodape: faixa de Frete gratis ponta a ponta, igual a do cabecalho. */
 #footerPromoBar { display: block; width: 100%; max-width: none; border-radius: 0; margin: 0; }
+
+/* Logo Kairós (capa-e-logo): lockup largo, nunca circulo 52x52. */
+.site-header .brand img.logo-kairos, .site-footer img.logo-kairos, .pp-topbar .brand img.logo-kairos { width: auto; max-width: 220px; height: 43px; border: 0; border-radius: 0; background: transparent; object-fit: contain; }
+.site-footer .footer-brand img.logo-kairos { height: 48px; }
+@media (max-width: 760px) { .site-header .brand img.logo-kairos, .pp-topbar .brand img.logo-kairos { height: 36px; } }
+
+/* ==========================================================================
+   COMPARTILHAMENTO E BOTÕES DE COMPRA — destaque preto/laranja
+   ========================================================================== */
+/* Botão de compra: maior, laranja, com sombra — card, modal e página de produto. */
+.pc-actions .btn-primary,
+.product-card .product-actions .primary-button,
+.product-actions .primary-button {
+  min-height: 46px;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 22px rgba(255, 106, 0, 0.45);
+}
+.modal-card .primary-button,
+.modal-actions .primary-button {
+  min-height: 56px;
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  box-shadow: 0 10px 26px rgba(255, 106, 0, 0.5);
+}
+/* Barra de compra fixa da página de produto (celular): botão em destaque. */
+.pp-bar .btn-primary,
+.pp-bar .primary-button { min-height: 50px; font-size: 1.05rem; box-shadow: 0 8px 22px rgba(255, 106, 0, 0.45); }
+/* Botão Compartilhar no modal: preto com borda laranja, bem visível. */
+.modal-actions .secondary-button {
+  background: var(--kairos-ink);
+  color: #fff;
+  border: 2px solid var(--kairos-orange);
+  min-height: 52px;
+  font-size: 1rem;
+}
+.modal-actions .secondary-button:hover { background: var(--kairos-orange); border-color: var(--kairos-orange); color: #fff; }
+/* Ícone de compartilhar no card: borda laranja, sem sumir no branco. */
+.pc-actions .btn-icon[data-action="share"],
+.product-card .btn-icon[data-action="share"] {
+  border: 2px solid var(--kairos-orange);
+  color: var(--kairos-orange-d);
+  background: #fff7ed;
+  min-width: 44px;
+}
+/* "Compartilhar produto" da página de produto (cópia raiz): botão visível. */
+.share-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 10px;
+  background: var(--kairos-ink);
+  color: #fff;
+  border: 2px solid var(--kairos-orange);
+  border-radius: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.share-link:hover { background: var(--kairos-orange); color: #fff; }
+/* Menu de compartilhar: botões pretos com borda laranja; WhatsApp em laranja. */
+.share-options button {
+  border: 2px solid var(--kairos-ink);
+  background: var(--kairos-ink);
+  color: #fff;
+  font-weight: 800;
+  min-height: 48px;
+}
+.share-options button:hover { border-color: var(--kairos-orange); background: var(--kairos-orange); }
+.share-options button[data-share-network="whatsapp"] { background: var(--kairos-orange); border-color: var(--kairos-orange); }
+.share-options button.share-native { grid-column: 1 / -1; background: var(--kairos-orange); border-color: var(--kairos-orange); }
+.share-menu-card .share-product img { border: 1.5px solid var(--kairos-orange); background: linear-gradient(135deg, #0b0b0c 0%, #0b0b0c 55%, #ff6a00 55%); }
+
+/* ==========================================================================
+   CARROSSEL DA HOME — setas e indicadores dos banners do painel
+   ========================================================================== */
+.banner-strip, .hero-media { position: relative; }
+.banner-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(11, 11, 12, 0.55); color: #fff; font-size: 1.4rem; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.banner-nav:hover { background: var(--kairos-orange); }
+.banner-nav.prev { left: 10px; }
+.banner-nav.next { right: 10px; }
+.banner-dots { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 3; display: flex; justify-content: center; gap: 7px; }
+.banner-dots button { width: 9px; height: 9px; border-radius: 99px; border: 0; background: rgba(255, 255, 255, 0.45); padding: 0; cursor: pointer; transition: width 0.2s, background 0.2s; }
+.banner-dots button.active { width: 26px; background: var(--kairos-orange); }
+
+/* ==========================================================================
+   NATAL — tema natalino automático em dezembro (liga sozinho no mês 12 e
+   desliga em janeiro; ver applyChristmasTheme() em app.js). Só decoração:
+   não muda cores base, textos, preços, links, checkout ou fotos.
+   ========================================================================== */
+
+/* Serpentina dourada/laranja fina no topo do cabeçalho. */
+html.kairos-natal .site-header { position: relative; }
+html.kairos-natal .site-header::before {
+  content: "";
+  display: block;
+  height: 6px;
+  background: repeating-linear-gradient(45deg, #d9a441 0 14px, #ff6a00 14px 28px, #c1272d 28px 42px);
+}
+
+/* Guirlanda de bolinhas de Natal na base do cabeçalho. */
+html.kairos-natal .site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 7px 6px, #c1272d 4px, transparent 5px),
+    radial-gradient(circle at 21px 6px, #d9a441 4px, transparent 5px),
+    radial-gradient(circle at 35px 6px, #1b7a3d 4px, transparent 5px);
+  background-size: 42px 12px;
+  background-repeat: repeat-x;
+}
+
+/* Faixa de Natal no hero (vale para as duas cópias da home: .mk-top e .hero). */
+html.kairos-natal section.mk-top::before,
+html.kairos-natal section.hero::before {
+  content: "\1F384  Natal Kairós Shopping — Frete Grátis para todo o Brasil  \1F384";
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  text-align: center;
+  background: linear-gradient(90deg, #7a1010, #c1272d 50%, #7a1010);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+}
+
+/* Selo "Natal" nos cards de produtos natalinos. */
+.pc-badge.b-natal,
+.natal-badge {
+  background: #146b3a;
+  color: #fff;
+  border: 1px solid #d9a441;
+}
+.natal-badge {
+  border-radius: 99px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Neve caindo suave (flocos criados por applyChristmasTheme() em app.js). */
+.kairos-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  overflow: hidden;
+  pointer-events: none;
+}
+.kairos-snow span {
+  position: absolute;
+  top: -24px;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.6);
+  animation: kairos-snow-fall linear infinite;
+  will-change: transform;
+}
+@keyframes kairos-snow-fall {
+  from { transform: translate(0, 0); }
+  to { transform: translate(24px, 105vh); }
+}
+
+/* Sem movimento para quem pede menos movimento no sistema. */
+@media (prefers-reduced-motion: reduce) {
+  html.kairos-natal .kairos-snow { display: none; }
+  html.kairos-natal .kairos-snow span { animation: none; }
+}
+
+/* --- Mobile: tudo menor e contido, sem rolagem lateral, sem cobrir botões. --- */
+@media (max-width: 760px) {
+  html.kairos-natal .site-header::before { height: 5px; }
+  html.kairos-natal .site-header::after { height: 9px; background-size: 36px 9px; }
+  html.kairos-natal section.mk-top::before,
+  html.kairos-natal section.hero::before {
+    font-size: 0.75rem;
+    padding: 5px 6px;
+  }
+  html.kairos-natal .kairos-snow { z-index: 1500; }
+}
+@media (max-width: 380px) {
+  html.kairos-natal section.mk-top::before,
+  html.kairos-natal section.hero::before { font-size: 0.7rem; }
+  html.kairos-natal .site-header::after { height: 8px; }
+}
+
+   MOBILE-AJUSTES (branch mobile-ajustes, 2026-12-07)
+   Pedido do dono: a maioria das vendas vem do celular. Tudo ajustado para
+   o mobile, estilo Amazon no celular: grade compacta, rolagem curta e
+   compra facil. So CSS, no tema carregado por ultimo — vence store.css.
+   Auditoria (store.css de public/ + este tema, antes deste bloco):
+   - Carrosseis (Mais vendidos / Ofertas / Videos): os cards usavam
+     flex: 0 0 min(280px, 78vw) — UM produto por vez na tela, pagina
+     longuissima. E .scroller tinha margem negativa no store.css.
+   - Titulo do card sem limite de linhas: cards altos e desiguais.
+   - Hero/banner e secoes com espacamento de desktop no celular.
+   Nada muda cores, textos, precos, links, checkout, banner ou fotos.
+   ========================================================================== */
+
+/* ---------- Trava final de fuga lateral: tudo contido, carrosseis rolam dentro ---------- */
+@media (max-width: 760px) {
+  main, .site-header, .site-footer, .block, .section-block, .catalog-layout,
+  .catalog-results, .footer-top, .footer-bottom, .pp, .pp-grid, .pp-details,
+  .product-modal, .modal-card, .how-to-buy, .trust-row, .review-grid {
+    max-width: 100vw; min-width: 0; overflow-x: clip;
+  }
+  /* Excecoes que PRECISAM rolar para o lado, so dentro delas mesmas. */
+  .scroller, #bestSellerGrid, #flashGrid, #videoGrid, .category-rail,
+  .subcategory-rail, .gallery-thumbs, .gthumbs { overflow-x: auto; }
+  .site-header .search-suggestions { left: 0; right: 0; max-width: 100%; }
+}
+
+/* ---------- Grade compacta estilo Amazon: 2 colunas, card curto ---------- */
+@media (max-width: 760px) {
+  .product-grid, .catalog-results .product-grid { gap: 8px; }
+  .product-card { border-radius: 10px; }
+  /* Quadrado da foto um pouco menor no celular: o card encolhe junto. */
+  .pc-media, .product-card .product-image-wrap { width: 88%; margin-top: 8px; }
+  .pc-body, .product-card .pc-body { padding: 0 8px 8px; gap: 2px; }
+  /* Nome com no maximo 2 linhas: cards alinhados, pagina mais curta. */
+  .pc-body h3, .product-card h3 {
+    font-size: .78rem; line-height: 1.25; min-height: 0;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .product-card .price-row strong, .product-card .price-row .price, .price-row strong { font-size: 1.05rem; }
+  .product-card .price-row del { font-size: .72rem; }
+  .product-card .free-shipping, .pc-ship { font-size: .72rem; }
+  .pc-actions .btn, .product-card .product-actions .btn { min-height: 38px; font-size: .8rem; }
+  .product-card .product-actions { gap: 6px; padding: 0 8px 8px; }
+  .product-card .badges span, .pc-badge { font-size: .58rem; padding: 3px 6px; }
+}
+
+/* ---------- Carrosseis no celular: 2 cards visiveis por vez, sem margem negativa ---------- */
+@media (max-width: 760px) {
+  .scroller, #bestSellerGrid, #flashGrid, #videoGrid {
+    margin-inline: 0; padding: 0 2px 8px; gap: 8px; max-width: 100%;
+    scroll-padding-inline: 2px;
+  }
+  .scroller .product-card, #bestSellerGrid .product-card,
+  #flashGrid .product-card, #videoGrid .product-card {
+    flex: 0 0 44%; scroll-snap-align: start; min-width: 0;
+  }
+}
+
+/* ---------- Hero / banner rotativo: mais baixo, sem estourar ---------- */
+@media (max-width: 760px) {
+  .mk-top { margin-top: 6px; }
+  .mk-hero, .hero-media, .banner-strip { border-radius: 0; overflow: hidden; max-width: 100vw; }
+  .hero-stage { height: 180px; min-height: 0; }
+  .banner-slide img, .banner-slide video { width: 100%; height: auto; max-height: 240px; object-fit: cover; }
+  .stage-slide { padding: 12px 14px 20px; gap: 6px; }
+  .stage-copy h2 { font-size: .95rem; }
+  .stage-copy .price-row strong { font-size: 1.25rem; }
+  .stage-photo { max-width: 140px; max-height: 120px; }
+  .hero-actions .primary-button, .hero-actions .secondary-button { min-height: 42px; padding-inline: 18px; }
+}
+
+/* ---------- Secoes mais curtas: menos espaco vazio entre blocos ---------- */
+@media (max-width: 760px) {
+  .block, .section-block { margin-top: 8px; padding: 12px var(--gut) 14px; }
+  .block-head, .section-heading { margin-bottom: 8px; gap: 8px; }
+  .block-head h2, .section-heading h2, .block h2 { font-size: 1.05rem; line-height: 1.25; }
+  .see-all { font-size: .8rem; }
+  .category-rail { gap: 6px; padding: 2px 0 6px; }
+  .category-tile { flex: 0 0 72px; }
+  .steps { gap: 10px; }
+  .steps li { padding: 10px; font-size: .8rem; }
+  .review-grid { gap: 8px; }
+  .review-card { padding: 12px; }
+  .split { margin-top: 8px; }
+  .footer-top { padding-block: 24px 16px; gap: 18px; }
+  .footer-bottom { padding-bottom: 84px; }
+  /* Barra fixa de compra da pagina de produto sempre visivel e ao alcance. */
+  .pp-bar { gap: 10px; }
+  .pp-bar .btn { min-height: 48px; }
+  .pp-grid, .pp-details { padding: 12px var(--gut); }
+  .pp-box { padding: 12px; }
+  .pp-box .price-row strong { font-size: 1.5rem; }
+  .pp-actions .btn { min-height: 48px; }
+}
+
+/* ---------- Modal no celular: foto contida, botao fixo embaixo ---------- */
+@media (max-width: 760px) {
+  .product-modal { padding: 0; }
+  .modal-card { border-radius: 0; padding: 12px var(--gut) 20px; gap: 12px; max-width: 100vw; overflow-x: hidden; }
+  .modal-media > img { max-height: 240px; }
+  .modal-content h2 { font-size: 1.05rem; }
+  .modal-content .price-row.large strong { font-size: 1.6rem; }
+  .related-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .related-card { padding: 6px; }
+  .related-card span { font-size: .7rem; }
+  .related-card strong { font-size: .82rem; }
+}
+
+/* ---------- Telas bem pequenas (<=380px): tudo um pouco mais compacto ---------- */
+@media (max-width: 380px) {
+  .scroller .product-card, #bestSellerGrid .product-card,
+  #flashGrid .product-card, #videoGrid .product-card { flex-basis: 46%; }
+  .product-grid, .catalog-results .product-grid { gap: 6px; }
+  .pc-body h3, .product-card h3 { font-size: .74rem; }
+  .product-card .price-row strong, .product-card .price-row .price { font-size: 1rem; }
+  .hero-stage { height: 160px; }
+  .stage-photo { max-width: 130px; max-height: 110px; }
+  .stage-copy h2 { font-size: .9rem; }
+  .site-header .brand-text strong { font-size: .95rem; }
+  .block-head h2, .section-heading h2, .block h2 { font-size: 1rem; }
+  .benefits span { font-size: .62rem; }
+  .benefits strong { font-size: .72rem; }
+  .category-tile { flex-basis: 66px; }
+  .modal-media > img { max-height: 210px; }
+}

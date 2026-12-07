@@ -75,6 +75,15 @@ function injectProductMeta(html, product, slug, siteUrl) {
   const image = localProductImage(product.image_url || "/assets/kairos-hero-abertura.webp", siteUrl);
   const url = `${siteUrl}/produto/${encodeURIComponent(slug)}`;
   const category = cleanText(product.category || "Produtos", 100);
+  const price = Number(product.price || 0).toFixed(2);
+  // COMPARTILHAMENTO: as 30 fotos novas do site sao quadradas 800x800; a capa
+  // da home continua 1200x630. Foto original (fora do lote) nao tem dimensao
+  // conhecida aqui: as tags de largura/altura sao removidas e o Facebook e o
+  // WhatsApp leem o tamanho real da imagem.
+  const isLocalProductImage = image.startsWith(`${siteUrl}/assets/produtos/`);
+  const imageWidth = isLocalProductImage ? "800" : "";
+  const imageHeight = isLocalProductImage ? "800" : "";
+  const imageType = /\.png(\?|$)/i.test(image) ? "image/png" : /\.webp(\?|$)/i.test(image) ? "image/webp" : "image/jpeg";
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -110,7 +119,19 @@ function injectProductMeta(html, product, slug, siteUrl) {
     .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${escapeHtml(title)}">`)
     .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${escapeHtml(description)}">`)
     .replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${escapeHtml(image)}">`)
+    .replace(/<meta property="og:image:secure_url" content="[^"]*">/, `<meta property="og:image:secure_url" content="${escapeHtml(image)}">`)
+    .replace(/<meta property="og:image:type" content="[^"]*">/, `<meta property="og:image:type" content="${imageType}">`)
+    .replace(/<meta property="og:image:width" content="[^"]*">/, imageWidth ? `<meta property="og:image:width" content="${imageWidth}">` : "")
+    .replace(/<meta property="og:image:height" content="[^"]*">/, imageHeight ? `<meta property="og:image:height" content="${imageHeight}">` : "")
+    .replace(/<meta property="og:image:alt" content="[^"]*">/, `<meta property="og:image:alt" content="${escapeHtml(title)}">`)
+    .replace(/<meta property="og:type" content="[^"]*">/, `<meta property="og:type" content="product">
+    <meta property="product:price:amount" content="${price}">
+    <meta property="product:price:currency" content="BRL">
+    <meta property="product:availability" content="instock">`)
     .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${escapeHtml(url)}">`)
+    .replace(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${escapeHtml(title)}">`)
+    .replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escapeHtml(description)}">`)
+    .replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${escapeHtml(image)}">`)
     .replace(/<meta name="twitter:url" content="[^"]*">/, `<meta name="twitter:url" content="${escapeHtml(url)}">`)
     .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${escapeHtml(url)}">`)
     .replace(/<link rel="alternate" hreflang="pt-BR" href="[^"]*">/, `<link rel="alternate" hreflang="pt-BR" href="${escapeHtml(url)}">`)
