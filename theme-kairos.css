@@ -902,11 +902,14 @@ html.kairos-natal section.hero::before {
   .site-header .brand img.logo-kairos { max-width: 210px; }
 }
 
-/* CABECALHO 980px: em janelas de computador mais estreitas a pesquisa ainda
-   cobria o "g" final de "Shopping". A logo encolhe um pouco e a pesquisa
-   aceita menos largura minima, sem mudar logo, cores ou texto. */
+/* CABECALHO: em janelas de computador ate 1200px a pesquisa desce para
+   uma segunda linha em largura total — a marca fica com a linha inteira
+   e o nome "Kairos Shopping" nunca mais fica atras da pesquisa, em
+   nenhuma largura. Logo, cores e texto nao mudam. No celular nao muda. */
 @media (min-width: 761px) and (max-width: 1200px) {
-  .site-header .brand img.logo-kairos { height: 36px; max-width: 210px; }
-  .header-main { grid-template-columns: auto minmax(180px, 1fr) auto; gap: 12px; }
+  .header-main { grid-template-columns: auto 1fr; grid-template-areas: "brand actions" "search search"; gap: 10px 12px; }
+  .header-main .brand { grid-area: brand; }
+  .header-main .search { grid-area: search; max-width: none; }
+  .header-main .header-actions { grid-area: actions; }
   .header-main > * { min-width: 0; }
 }
