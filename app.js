@@ -119,7 +119,6 @@
     catalogGrid: document.getElementById("catalogGrid"),
     catalogPagination: document.getElementById("catalogPagination"),
     catalogCount: document.getElementById("catalogCount"),
-    videoGrid: document.getElementById("videoGrid"),
     emptyProducts: document.getElementById("emptyProducts"),
     searchForm: document.getElementById("searchForm"),
     searchInput: document.getElementById("searchInput"),
@@ -1228,20 +1227,47 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     return unique.slice(0, Math.min(Math.max(Number(config.max) || 3, 1), 6));
   }
 
+  // Nome do arquivo da imagem (sem pasta, sem query): a mesma imagem pode
+  // chegar por URLs diferentes (local ./assets/... x Supabase) — o nome do
+  // arquivo e o que denuncia a duplicata.
+  function bannerImageKey(value) {
+    const clean = String(value || "").split(/[?#]/)[0];
+    return (clean.split("/").pop() || "").toLowerCase();
+  }
+
   function normalizeBanners() {
     const active = (state.settings.banners || [])
       .filter((banner) => banner && banner.active !== false)
       .sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
-    // CARROSSEL: a capa nova (2026) e o primeiro slide; depois vem os banners
-    // ativos do painel, na ordem do painel (no maximo 5 no total). A abertura
-    // antiga (kairos-hero-abertura) foi removida a pedido do dono: ela nao
-    // entra nem como slide nem como duplicata vinda do painel.
-    const seen = new Set([HERO_OPENING_BANNER.id, "kairos-hero-abertura"]);
+    // CARROSSEL UNICO: a capa nova (2026) e o primeiro slide; depois vem os
+    // banners ativos do painel, na ordem do painel (no maximo 5 no total).
+    // A abertura antiga (kairos-hero-abertura) foi removida a pedido do dono:
+    // ela nao entra nem como slide nem como duplicata vinda do painel.
+    // CARROSSEL-UNICO: sem slides duplicados — o item "Kairos Shopping" do
+    // painel e a mesma imagem da capa nova, so que hospedada no Supabase
+    // (URL diferente, titulo igual). Por isso a duplicata e cortada por
+    // TRES chaves: id, titulo normalizado (sem acento, minusculas) e nome
+    // do arquivo da imagem. O slide de Natal (imagem ou video) entra no
+    // giro quando existir um banner de Natal ativo no painel; sem ele, o
+    // carrossel segue sem slide de Natal — nunca como banner estatico fora
+    // do carrossel.
+    const seenIds = new Set([HERO_OPENING_BANNER.id, "kairos-hero-abertura"]);
+    const seenTitles = new Set([normalizeTerm(HERO_OPENING_BANNER.title)]);
+    const seenImages = new Set([bannerImageKey(HERO_OPENING_BANNER.desktopImage || HERO_OPENING_BANNER.image)]);
     const panel = active.filter((banner) => {
       const id = String(banner.id || "");
       const img = String(banner.desktopImage || banner.image || "");
-      if (seen.has(id) || /kairos-hero-abertura/i.test(img)) return false;
-      seen.add(id || img);
+      const title = normalizeTerm(banner.title);
+      const imageKey = bannerImageKey(img);
+      // Slide de video nunca e duplicata de um slide de imagem: o video
+      // tem poster proprio (ou nenhum) e o que importa nele e o video.
+      const isVideo = Boolean(banner.videoUrl || banner.desktopVideoUrl || banner.mobileVideoUrl);
+      if (seenIds.has(id) || /kairos-hero-abertura/i.test(img)) return false;
+      if (title && seenTitles.has(title)) return false;
+      if (imageKey && !isVideo && seenImages.has(imageKey)) return false;
+      seenIds.add(id || img);
+      if (title) seenTitles.add(title);
+      if (imageKey) seenImages.add(imageKey);
       return true;
     });
     return [HERO_OPENING_BANNER, ...panel].slice(0, 5);
@@ -1462,20 +1488,16 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     const visible = state.products.filter(isVisible);
     const best = visible.filter((item) => item.bestSeller).slice(0, 8);
     const flash = visible.filter((item) => item.flashOffer || item.oldPrice).slice(0, 8);
-    const videos = visible.filter((item) => item.videoUrl).slice(0, 8);
     const catalog = sortProducts(filterProducts(visible));
     const pagedCatalog = paginateProducts(catalog);
     const bestSection = els.bestSellerGrid?.closest(".section-block");
     const flashSection = els.flashGrid?.closest(".section-block");
-    const videoSection = els.videoGrid?.closest(".section-block");
     renderGrid(els.bestSellerGrid, best.length ? best : visible.slice(0, 8), "Novos produtos serao destacados em breve.");
     renderGrid(els.flashGrid, flash, "");
-    renderGrid(els.videoGrid, videos, "Videos serao exibidos aqui quando cadastrados no painel.");
     renderGrid(els.catalogGrid, pagedCatalog, "");
     renderPagination(catalog.length, pagedCatalog.length);
     if (bestSection) bestSection.hidden = visible.length === 0;
     if (flashSection) flashSection.hidden = flash.length === 0;
-    if (videoSection) videoSection.hidden = videos.length === 0;
     if (els.catalogCount) {
       const scope = state.subcategoryKey !== "todas" ? `em ${state.subcategory}` : state.categoryKey === "todos" ? "produtos ativos" : `em ${state.category}`;
       els.catalogCount.textContent = `${formatNumber(catalog.length)} ${scope}`;
