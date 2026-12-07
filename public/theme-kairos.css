@@ -387,3 +387,16 @@ img, video, svg, iframe { max-width: 100%; }
   .mk-hero, .hero-stage, .banner-strip { max-width: 100%; overflow: hidden; }
   .scroller { overflow-x: auto; scrollbar-width: thin; }
 }
+
+/* ---------- Fotos no celular: menores e enquadradas ---------- */
+@media (max-width: 760px) {
+  .hero-stage { height: 200px; }
+  .stage-photo { max-width: 150px; max-height: 130px; margin-inline: auto; }
+  .stage-photo img { inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
+  .pc-media img, .product-card .product-image-wrap img { inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); }
+  .scroller .product-card { flex-basis: 38%; }
+  .modal-media > img { max-height: 260px; }
+  .pp-gallery img, .pp-main img { max-height: 300px; object-fit: contain; }
+  .related-card img { max-height: 120px; }
+  .side-tile img { width: 64px; height: 64px; }
+}
