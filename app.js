@@ -47,10 +47,10 @@
   }
   const DEFAULT_HERO_BANNERS = [
     {
-    id: "kairos-hero-abertura",
+    id: "kairos-capa-2026",
       title: "Kairos Shopping",
-    desktopImage: "./assets/kairos-hero-abertura.webp",
-    mobileImage: "./assets/kairos-hero-abertura.webp",
+    desktopImage: "./assets/capa-kairos-2026.webp",
+    mobileImage: "./assets/capa-kairos-2026.webp",
       link: "#produtos",
       active: true,
       order: 1
@@ -60,10 +60,10 @@
   // SEMPRE — os banners vindos do Supabase (settings.banners) ignoravam o
   // DEFAULT_HERO_BANNERS e o banner antigo continuava no ar.
   const HERO_OPENING_BANNER = {
-    id: "kairos-hero-abertura",
+    id: "kairos-capa-2026",
     title: "Kairos Shopping",
-    desktopImage: "./assets/kairos-hero-abertura.webp",
-    mobileImage: "./assets/kairos-hero-abertura.webp",
+    desktopImage: "./assets/capa-kairos-2026.webp",
+    mobileImage: "./assets/capa-kairos-2026.webp",
     link: "#produtos",
     active: true,
     order: 0
@@ -146,7 +146,42 @@
 
   document.addEventListener("DOMContentLoaded", init);
 
+  /* NATAL: tema natalino automático em dezembro (mês 12); desliga sozinho
+     em janeiro. ?natal=1 força ligar e ?natal=0 força desligar (prévia).
+     Sem movimento para quem pede menos movimento no sistema. */
+  function applyChristmasTheme() {
+    try {
+      var params = new URLSearchParams(location.search || "");
+      var force = params.get("natal");
+      var enabled = force === "1" ? true : force === "0" ? false : new Date().getMonth() === 11;
+      if (!enabled) return;
+      document.documentElement.classList.add("kairos-natal");
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var flakes = window.innerWidth <= 760 ? 8 : 14;
+      var snow = document.createElement("div");
+      snow.className = "kairos-snow";
+      snow.setAttribute("aria-hidden", "true");
+      for (var i = 0; i < flakes; i++) {
+        var flake = document.createElement("span");
+        flake.textContent = "❄";
+        flake.style.left = (Math.random() * 100).toFixed(1) + "%";
+        flake.style.animationDuration = (9 + Math.random() * 8).toFixed(1) + "s";
+        flake.style.animationDelay = (-Math.random() * 12).toFixed(1) + "s";
+        flake.style.fontSize = (10 + Math.random() * 10).toFixed(0) + "px";
+        snow.appendChild(flake);
+      }
+      document.body.appendChild(snow);
+    } catch (e) { /* tema natalino é decorativo: nunca quebra a loja */ }
+  }
+
+  /* NATAL: produto natalino (título, categoria ou subcategoria com "natal"). */
+  function isChristmasProduct(product) {
+    if (!product) return false;
+    return normalizeTerm([product.title, product.category, product.subcategory].join(" ")).indexOf("natal") !== -1;
+  }
+
   async function init() {
+    applyChristmasTheme();
     bindEvents();
     await loadCatalog();
     renderAll();
@@ -406,7 +441,10 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     if (!els.heroCarousel) return;
     const banners = normalizeBanners();
     if (!banners.length) return;
-    els.heroCarousel.innerHTML = banners.map((banner, index) => {
+    const cfg = carouselConfig();
+    const shown = cfg.enabled ? banners : banners.slice(0, 1);
+    state.bannerIndex = Math.min(state.bannerIndex, shown.length - 1);
+    els.heroCarousel.innerHTML = shown.map((banner, index) => {
       const desktop = banner.desktopImage || banner.image || state.settings.bannerUrl;
       const mobile = banner.mobileImage || desktop;
       const desktopVideo = banner.videoUrl || banner.desktopVideoUrl || state.settings.bannerVideoUrl || "";
@@ -417,27 +455,55 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
           ${desktopVideo || mobileVideo ? bannerVideoMarkup(desktopVideo, mobileVideo, desktop, banner.title) : `
             <picture>
               <source media="(max-width: 640px)" srcset="${escapeHtml(mobile)}">
-              <img src="${escapeHtml(desktop)}" alt="${escapeHtml(banner.title || "Banner Kairos Shopping")}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} onerror="this.onerror=null;this.src='./assets/kairos-hero-abertura.webp'">
+              <img src="${escapeHtml(desktop)}" alt="${escapeHtml(banner.title || "Banner Kairos Shopping")}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} onerror="this.onerror=null;this.src='./assets/capa-kairos-2026.webp'">
             </picture>
           `}
         </a>
       `;
-    }).join("");
+    }).join("") + (shown.length > 1 && cfg.arrows ? `
+      <button type="button" class="banner-nav prev" data-banner-nav="-1" aria-label="Banner anterior">&#8249;</button>
+      <button type="button" class="banner-nav next" data-banner-nav="1" aria-label="Próximo banner">&#8250;</button>
+    ` : "") + (shown.length > 1 && cfg.dots ? `
+      <div class="banner-dots" role="tablist" aria-label="Banners">
+        ${shown.map((banner, index) => `<button type="button" role="tab" class="${index === state.bannerIndex ? "active" : ""}" data-banner-index="${index}" aria-selected="${index === state.bannerIndex}" aria-label="${escapeHtml(banner.title || "Banner " + (index + 1))}"></button>`).join("")}
+      </div>
+    ` : "");
+    els.heroCarousel.querySelectorAll("[data-banner-nav]").forEach((btn) => btn.addEventListener("click", (event) => {
+      event.preventDefault();
+      setBannerSlide(state.bannerIndex + Number(btn.dataset.bannerNav));
+      startBannerTimer();
+    }));
+    els.heroCarousel.querySelectorAll("[data-banner-index]").forEach((dot) => dot.addEventListener("click", (event) => {
+      event.preventDefault();
+      setBannerSlide(Number(dot.dataset.bannerIndex));
+      startBannerTimer();
+    }));
+    els.heroCarousel.onmouseenter = () => { if (state.bannerTimer) clearInterval(state.bannerTimer); };
+    els.heroCarousel.onmouseleave = () => startBannerTimer();
+    setBannerSlide(state.bannerIndex);
+    startBannerTimer();
+  }
 
-    if (state.bannerTimer) clearInterval(state.bannerTimer);
-    if (banners.length > 1) {
-      state.bannerTimer = setInterval(() => {
-        state.bannerIndex = (state.bannerIndex + 1) % banners.length;
-        els.heroCarousel.querySelectorAll(".hero-slide").forEach((slide, index) => {
-          slide.classList.toggle("active", index === state.bannerIndex);
-        });
-      }, 5000);
-    }
+  function setBannerSlide(index) {
+    const banners = normalizeBanners();
+    if (!banners.length || !els.heroCarousel) return;
+    state.bannerIndex = ((index % banners.length) + banners.length) % banners.length;
+    els.heroCarousel.querySelectorAll(".hero-slide").forEach((slide, i) => {
+      const on = i === state.bannerIndex;
+      slide.classList.toggle("active", on);
+      const video = slide.querySelector("video");
+      if (video) { if (on) video.play().catch(() => {}); else video.pause(); }
+    });
+    els.heroCarousel.querySelectorAll("[data-banner-index]").forEach((dot) => {
+      const on = Number(dot.dataset.bannerIndex) === state.bannerIndex;
+      dot.classList.toggle("active", on);
+      dot.setAttribute("aria-selected", String(on));
+    });
   }
 
   function bannerVideoMarkup(desktopVideo, mobileVideo, poster, title) {
     return `
-      <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="${escapeHtml(poster || "./assets/kairos-hero-abertura.webp")}" aria-label="${escapeHtml(title || "Banner Kairos Shopping")}">
+      <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="${escapeHtml(poster || "./assets/capa-kairos-2026.webp")}" aria-label="${escapeHtml(title || "Banner Kairos Shopping")}">
         ${mobileVideo ? `<source media="(max-width: 640px)" src="${escapeHtml(mobileVideo)}">` : ""}
         <source src="${escapeHtml(desktopVideo || mobileVideo)}">
       </video>
@@ -572,6 +638,11 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
   function showShareMenu(product, url) {
     if (!els.shareMenu) return;
     els.shareMenu.hidden = false;
+    // COMPARTILHAMENTO: no celular, o compartilhamento nativo abre a folha do
+    // sistema (WhatsApp, Instagram, etc.) direto; sem ele, cai no menu abaixo.
+    const nativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function"
+      ? `<button type="button" class="share-native" data-share-network="native" data-product-id="${escapeHtml(product.id)}">Compartilhar...</button>`
+      : "";
     els.shareMenu.innerHTML = `
       <div class="share-menu-card">
         <button class="share-close" type="button" data-share-network="close" data-product-id="${escapeHtml(product.id)}">x</button>
@@ -583,6 +654,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
           </div>
         </div>
         <div class="share-options">
+          ${nativeShare}
           ${["whatsapp", "facebook", "x", "telegram", "pinterest", "copy"].map((network) => `
             <button type="button" data-share-network="${network}" data-product-id="${escapeHtml(product.id)}">${shareLabel(network)}</button>
           `).join("")}
@@ -601,6 +673,13 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     if (!product) return;
     const url = productUrl(product);
     const text = `${product.title} - ${product.shortDescription || "Oferta Kairos Shopping"}`;
+    if (network === "native" && typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: product.title, text, url });
+      } catch (e) { return; /* cancelado pelo usuário: volta ao menu */ }
+      hideShareMenu();
+      return;
+    }
     const image = product.image || "";
     const shareUrls = {
       whatsapp: `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
@@ -921,8 +1000,8 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       siteUrl: settings.siteUrl || "",
       whatsappGroupUrl: settings.whatsappGroupUrl || settings.social?.whatsappGroupUrl || WHATSAPP_GROUP_URL,
       logoUrl: settings.logoUrl || "./assets/logo-kairos-oficial.png",
-      bannerUrl: settings.bannerUrl || "./assets/kairos-hero-abertura.webp",
-      bannerMobileUrl: settings.bannerMobileUrl || settings.bannerUrl || "./assets/kairos-hero-abertura.webp",
+      bannerUrl: settings.bannerUrl || "./assets/capa-kairos-2026.webp",
+      bannerMobileUrl: settings.bannerMobileUrl || settings.bannerUrl || "./assets/capa-kairos-2026.webp",
       bannerVideoUrl: settings.bannerVideoUrl || "",
       bannerMobileVideoUrl: settings.bannerMobileVideoUrl || "",
       banners: Array.isArray(settings.banners) ? settings.banners : [],
@@ -1153,9 +1232,40 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     const active = (state.settings.banners || [])
       .filter((banner) => banner && banner.active !== false)
       .sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
-    // Banner unico aprovado: so a imagem de abertura. O banner antigo
-    // (claro-2 / Supabase) foi removido a pedido do dono da loja.
-    return [HERO_OPENING_BANNER];
+    // CARROSSEL: a capa nova (2026) e o primeiro slide; depois vem os banners
+    // ativos do painel, na ordem do painel (no maximo 5 no total). A abertura
+    // antiga (kairos-hero-abertura) foi removida a pedido do dono: ela nao
+    // entra nem como slide nem como duplicata vinda do painel.
+    const seen = new Set([HERO_OPENING_BANNER.id, "kairos-hero-abertura"]);
+    const panel = active.filter((banner) => {
+      const id = String(banner.id || "");
+      const img = String(banner.desktopImage || banner.image || "");
+      if (seen.has(id) || /kairos-hero-abertura/i.test(img)) return false;
+      seen.add(id || img);
+      return true;
+    });
+    return [HERO_OPENING_BANNER, ...panel].slice(0, 5);
+  }
+
+  // Config do carrossel salva no painel (settings.carousel): intervalo em
+  // segundos (padrao 5), autoplay, setas e indicadores. O painel permite
+  // de 3 a 30 segundos.
+  function carouselConfig() {
+    const saved = state.settings.carousel || {};
+    return {
+      enabled: saved.enabled !== false,
+      autoplay: saved.autoplay !== false,
+      interval: Math.min(30, Math.max(3, Number(saved.interval) || 5)),
+      arrows: saved.arrows !== false,
+      dots: saved.dots !== false
+    };
+  }
+
+  function startBannerTimer() {
+    if (state.bannerTimer) clearInterval(state.bannerTimer);
+    const cfg = carouselConfig();
+    if (!cfg.enabled || !cfg.autoplay || normalizeBanners().length < 2) return;
+    state.bannerTimer = setInterval(() => setBannerSlide(state.bannerIndex + 1), cfg.interval * 1000);
   }
 
   function applyProductSeo(product) {
@@ -1387,6 +1497,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
           <img src="${escapeHtml(product.image || FALLBACK_IMAGE)}" alt="${escapeHtml(product.title)}" width="600" height="600" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'">
           <button class="icon-button favorite ${favorite ? "active" : ""}" type="button" data-action="favorite" data-product-id="${escapeHtml(product.id)}" aria-label="Favoritar produto">&#9825;</button>
           ${showBadges ? `<div class="badges">
+            ${isChristmasProduct(product) ? '<span class="natal-badge">🎄 Natal</span>' : ""}
             ${product.videoUrl ? "<span>Video disponivel</span>" : ""}
             ${discount ? `<span>${discount}% OFF</span>` : ""}
             ${product.tag ? `<span>${escapeHtml(product.tag)}</span>` : ""}
