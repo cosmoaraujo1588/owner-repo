@@ -22,6 +22,18 @@
       order: 2
     }
   ];
+  // CORRECAO-REGRESSOES: a imagem de abertura aprovada e o primeiro banner
+  // SEMPRE — os banners vindos do Supabase (settings.banners) ignoravam o
+  // DEFAULT_HERO_BANNERS e o banner antigo continuava no ar.
+  const HERO_OPENING_BANNER = {
+    id: "kairos-hero-abertura",
+    title: "Kairos Shopping",
+    desktopImage: "./assets/kairos-hero-abertura.webp",
+    mobileImage: "./assets/kairos-hero-abertura.webp",
+    link: "#produtos",
+    active: true,
+    order: 0
+  };
   const FAVORITES_KEY = "kairos:favorites";
   const CART_KEY = "kairos:cart";
   const SESSION_KEY = "kairos:session";
@@ -1123,8 +1135,8 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       siteUrl: settings.siteUrl || "",
       whatsappGroupUrl: settings.whatsappGroupUrl || settings.social?.whatsappGroupUrl || WHATSAPP_GROUP_URL,
       logoUrl: settings.logoUrl || "/assets/logo-kairos-oficial.png",
-      bannerUrl: settings.bannerUrl || "./assets/banner-kairos-claro-1.png",
-      bannerMobileUrl: settings.bannerMobileUrl || settings.bannerUrl || "./assets/banner-kairos-claro-1.png",
+      bannerUrl: settings.bannerUrl || "./assets/kairos-hero-abertura.webp",
+      bannerMobileUrl: settings.bannerMobileUrl || settings.bannerUrl || "./assets/kairos-hero-abertura.webp",
       bannerVideoUrl: settings.bannerVideoUrl || "",
       bannerMobileVideoUrl: settings.bannerMobileVideoUrl || "",
       banners: Array.isArray(settings.banners) ? settings.banners : [],
@@ -1355,7 +1367,11 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     const active = (state.settings.banners || [])
       .filter((banner) => banner && banner.active !== false)
       .sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
-    if (active.length) return active.slice(0, 4);
+    // A abertura aprovada e sempre o primeiro slide; os banners do Supabase
+    // continuam depois dela (sem ela, o banner antigo voltava a aparecer).
+    const hasHero = active.some((banner) => String(banner.desktopImage || banner.image || "").includes("kairos-hero-abertura"));
+    if (hasHero) return active.slice(0, 4);
+    if (active.length) return [HERO_OPENING_BANNER, ...active].slice(0, 4);
     return DEFAULT_HERO_BANNERS;
   }
 
@@ -1608,7 +1624,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     return `
       <article class="product-card" data-product-id="${id}">
         <a class="pc-media" href="${href}" data-action="details" data-product-id="${id}" aria-label="${escapeHtml(product.title)}">
-          <img src="${escapeHtml(product.image || FALLBACK_IMAGE)}" alt="${escapeHtml(product.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'">
+          <img src="${escapeHtml(product.image || FALLBACK_IMAGE)}" alt="${escapeHtml(product.title)}" width="600" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'">
           ${badge ? `<span class="pc-badge ${badge.cls}">${escapeHtml(badge.text)}</span>` : ""}
           ${product.videoUrl ? `<span class="pc-video">${icon("play")}Vídeo</span>` : ""}
         </a>
