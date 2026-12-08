@@ -102,6 +102,18 @@
   ],
   "rewrites": [
     {
+      "source": "/api/meta-feed",
+      "destination": "/api/meta?route=feed"
+    },
+    {
+      "source": "/api/meta-checkout",
+      "destination": "/api/meta?route=checkout"
+    },
+    {
+      "source": "/api/public-analytics",
+      "destination": "/api/public-stats"
+    },
+    {
       "source": "/grupos",
       "destination": "/grupos.html"
     },

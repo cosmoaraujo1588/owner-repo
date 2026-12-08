@@ -52,6 +52,27 @@ precisa de endereço comercial para isso. O horário de atendimento ao
 cliente (seg-sex 08h-18h, sáb 08h-12h) é separado e continua na página
 de contato do site.
 
+## Consolidacao — limite de 12 funcoes do plano Hobby (2026-12-08)
+
+O PR #28 (merge 0c0ac79) juntou o feed e o checkout, mas o deploy da
+Vercel falhou: o plano Hobby permite no maximo 12 funcoes serverless e
+a loja ja tinha 12 — com as 2 novas, foram 14. Em vez de assinar o
+plano Pro (pago), o dono escolheu consolidar sem pagar:
+
+- `api/meta-feed.js` + `api/meta-checkout.js` viraram uma funcao so,
+  `api/meta.js`, que atende as duas rotas por `?route=feed|checkout`.
+- `api/public-analytics.js` foi removido: era uma copia de uma linha de
+  `api/public-stats.js` e nada no site chamava `/api/public-analytics`
+  (o monitoramento usa `/api/public-stats`).
+- `vercel.json` ganhou rewrites para os enderecos publicos continuarem
+  iguais: `/api/meta-feed` → `/api/meta?route=feed`,
+  `/api/meta-checkout` → `/api/meta?route=checkout` e
+  `/api/public-analytics` → `/api/public-stats`.
+- Total: 12 funcoes (admin-login, catalog, config, events,
+  institutional-page, leads, meta, product-page, public-stats,
+  storefront-dynamic, traffic-test, upload). Branch:
+  `consolidar-funcoes-meta`.
+
 ## Para concluir (depois do deploy)
 
 1. Publicar esta branch e promover para produção.
