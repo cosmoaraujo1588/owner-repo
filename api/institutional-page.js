@@ -99,12 +99,12 @@ function sendPage(res, status, title, content, description = content, pageKey = 
 <html lang="pt-BR">
 <head>
   <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-M3PTCCK08X"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CZWKPVVG9H"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-M3PTCCK08X', (function () { try { if (/[?&]ga_debug=1(&|$)/.test(location.search)) sessionStorage.setItem('kairos:ga_debug', '1'); if (/[?&]ga_debug=0(&|$)/.test(location.search)) sessionStorage.removeItem('kairos:ga_debug'); if (sessionStorage.getItem('kairos:ga_debug') === '1') return { debug_mode: true }; } catch (e) {} return {}; })());
+    gtag('config', 'G-CZWKPVVG9H', (function () { try { if (/[?&]ga_debug=1(&|$)/.test(location.search)) sessionStorage.setItem('kairos:ga_debug', '1'); if (/[?&]ga_debug=0(&|$)/.test(location.search)) sessionStorage.removeItem('kairos:ga_debug'); if (sessionStorage.getItem('kairos:ga_debug') === '1') return { debug_mode: true }; } catch (e) {} return {}; })());
   </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
