@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { getSupabase, cleanText, slugify } from "./_supabase.js";
 
@@ -48,6 +49,19 @@ function localProductImage(imageUrl, siteUrl) {
   return local ? `${siteUrl}${local}` : absoluteUrl(imageUrl, siteUrl);
 }
 
+// OG LARGO 1200x630: a previa do Facebook/WhatsApp usa a versao larga
+// /assets/produtos/og/<base>-og.webp (foto quadrada 630x630 centralizada
+// num canvas preto 1200x630) quando o arquivo existir em public/; sem
+// ela, volta para a foto quadrada.
+function wideOgImage(image, siteUrl) {
+  const prefix = `${siteUrl}/assets/produtos/`;
+  if (!image.startsWith(prefix) || !image.toLowerCase().endsWith(".webp")) return image;
+  const base = image.slice(prefix.length, -".webp".length);
+  if (!base || base.includes("/") || base.includes("..")) return image;
+  const widePath = path.join(process.cwd(), "public", "assets", "produtos", "og", `${base}-og.webp`);
+  return existsSync(widePath) ? `${siteUrl}/assets/produtos/og/${base}-og.webp` : image;
+}
+
 export default async function handler(req, res) {
   const slug = cleanText(req.query?.slug || "", 180);
   const product = await findProduct(slug);
@@ -79,14 +93,20 @@ function injectProductMeta(html, product, slug, siteUrl) {
   const url = `${siteUrl}/produto/${encodeURIComponent(slug)}`;
   const category = cleanText(product.category || "Produtos", 100);
   const price = Number(product.price || 0).toFixed(2);
-  // COMPARTILHAMENTO: as 30 fotos novas do site sao quadradas 800x800; a capa
-  // da home continua 1200x630. Foto original (fora do lote) nao tem dimensao
-  // conhecida aqui: as tags de largura/altura sao removidas e o Facebook e o
-  // WhatsApp leem o tamanho real da imagem.
+  // COMPARTILHAMENTO: a foto do produto no site e quadrada 800x800, mas a
+  // previa de link (og:image) usa a versao larga 1200x630 de
+  // /assets/produtos/og/ quando existir — o Facebook exibe imagem quadrada
+  // de link bem grande e alta, e o formato largo deixa o cartao mais baixo
+  // e compacto. Sem versao larga, a foto quadrada continua como fallback.
+  // A capa da home continua 1200x630. Foto original (fora do lote) nao tem
+  // dimensao conhecida aqui: as tags de largura/altura sao removidas e o
+  // Facebook e o WhatsApp leem o tamanho real da imagem.
+  const ogImage = wideOgImage(image, siteUrl);
+  const isWideOgImage = ogImage !== image;
   const isLocalProductImage = image.startsWith(`${siteUrl}/assets/produtos/`);
-  const imageWidth = isLocalProductImage ? "800" : "";
-  const imageHeight = isLocalProductImage ? "800" : "";
-  const imageType = /\.png(\?|$)/i.test(image) ? "image/png" : /\.webp(\?|$)/i.test(image) ? "image/webp" : "image/jpeg";
+  const imageWidth = isWideOgImage ? "1200" : isLocalProductImage ? "800" : "";
+  const imageHeight = isWideOgImage ? "630" : isLocalProductImage ? "800" : "";
+  const imageType = /\.png(\?|$)/i.test(ogImage) ? "image/png" : /\.webp(\?|$)/i.test(ogImage) ? "image/webp" : "image/jpeg";
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -121,8 +141,8 @@ function injectProductMeta(html, product, slug, siteUrl) {
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escapeHtml(description)}">`)
     .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${escapeHtml(title)}">`)
     .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${escapeHtml(description)}">`)
-    .replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${escapeHtml(image)}">`)
-    .replace(/<meta property="og:image:secure_url" content="[^"]*">/, `<meta property="og:image:secure_url" content="${escapeHtml(image)}">`)
+    .replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${escapeHtml(ogImage)}">`)
+    .replace(/<meta property="og:image:secure_url" content="[^"]*">/, `<meta property="og:image:secure_url" content="${escapeHtml(ogImage)}">`)
     .replace(/<meta property="og:image:type" content="[^"]*">/, `<meta property="og:image:type" content="${imageType}">`)
     .replace(/<meta property="og:image:width" content="[^"]*">/, imageWidth ? `<meta property="og:image:width" content="${imageWidth}">` : "")
     .replace(/<meta property="og:image:height" content="[^"]*">/, imageHeight ? `<meta property="og:image:height" content="${imageHeight}">` : "")
