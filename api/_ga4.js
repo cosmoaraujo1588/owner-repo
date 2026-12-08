@@ -1,6 +1,6 @@
 // GA4 Data API (somente leitura) via conta de servico. Sem dependencias: JWT RS256 com node:crypto.
 // Credenciais SOMENTE em variaveis de ambiente protegidas; nada disso vai para o navegador.
-//   GA4_CLIENT_EMAIL + GA4_PRIVATE_KEY   (ou GA4_SERVICE_ACCOUNT_JSON com o JSON completo)
+//   GA4_CLIENT_EMAIL + GA4_PRIVATE_KEY   (ou GA4_SERVICE_ACCOUNT_EMAIL + GA4_SERVICE_ACCOUNT_PRIVATE_KEY, os nomes criados na Vercel; ou GA4_SERVICE_ACCOUNT_JSON com o JSON completo)
 //   GA4_PROPERTY_ID (opcional; padrao 568318667 = propriedade da Kairos Shopping)
 import { createSign } from "node:crypto";
 
@@ -9,14 +9,14 @@ const SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
 const PROD_HOSTS = new Set(["www.kairosshopping.com.br", "kairosshopping.com.br"]);
 
 export function readCredentials(env = process.env) {
-  let email = env.GA4_CLIENT_EMAIL || "", key = env.GA4_PRIVATE_KEY || "";
+  let email = env.GA4_CLIENT_EMAIL || env.GA4_SERVICE_ACCOUNT_EMAIL || "", key = env.GA4_PRIVATE_KEY || env.GA4_SERVICE_ACCOUNT_PRIVATE_KEY || "";
   if (env.GA4_SERVICE_ACCOUNT_JSON) {
     try { const j = JSON.parse(env.GA4_SERVICE_ACCOUNT_JSON); email = email || j.client_email || ""; key = key || j.private_key || ""; } catch { /* json invalido: tratado como ausente */ }
   }
   key = key.replace(/\\n/g, "\n");
   const missing = [];
-  if (!email) missing.push("GA4_CLIENT_EMAIL (ou GA4_SERVICE_ACCOUNT_JSON)");
-  if (!key) missing.push("GA4_PRIVATE_KEY (ou GA4_SERVICE_ACCOUNT_JSON)");
+  if (!email) missing.push("GA4_CLIENT_EMAIL ou GA4_SERVICE_ACCOUNT_EMAIL (ou GA4_SERVICE_ACCOUNT_JSON)");
+  if (!key) missing.push("GA4_PRIVATE_KEY ou GA4_SERVICE_ACCOUNT_PRIVATE_KEY (ou GA4_SERVICE_ACCOUNT_JSON)");
   return { email, key, propertyId: String(env.GA4_PROPERTY_ID || GA4_PROPERTY_DEFAULT).replace(/\D/g, ""), missing };
 }
 
