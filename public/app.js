@@ -1635,12 +1635,21 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     state.bannerTimer = setInterval(() => setBannerSlide(state.bannerIndex + 1), cfg.interval * 1000);
   }
 
+  // OG LARGO 1200x630: a previa de link usa a versao larga
+  // /assets/produtos/og/<base>-og.webp quando a foto do produto for local;
+  // sem ela, mantem a foto original.
+  function ogShareImage(image) {
+    const value = String(image || "");
+    const match = value.match(/^(\/?assets\/produtos\/)([^/]+)\.webp$/i);
+    return match ? `${match[1]}og/${match[2]}-og.webp` : value;
+  }
+
   function applyProductSeo(product) {
     document.title = product ? `${product.title} | Kairos Shopping` : "Kairos Shopping | Produtos selecionados com frete gratis para todo o Brasil";
     setMeta("description", product ? (product.shortDescription || product.description || "Produto Kairos Shopping").slice(0, 155) : "Compre produtos selecionados na Kairos Shopping. Frete gratis para todo o Brasil, pedido com rastreamento e checkout externo oficial por produto.");
     setMeta("og:title", product ? product.title : "Kairos Shopping", true);
     setMeta("og:description", product ? (product.shortDescription || product.description || "Produto Kairos Shopping").slice(0, 180) : "Tudo que voce procura, em um so lugar. Produtos selecionados, frete gratis e rastreamento.", true);
-    setMeta("og:image", absoluteUrl(product?.image || "./assets/kairos-hero-abertura.webp"), true);
+    setMeta("og:image", absoluteUrl(ogShareImage(product?.image) || "./assets/kairos-hero-abertura.webp"), true);
     const url = product ? productUrl(product) : `${publicSiteUrl()}/`;
     setMeta("og:url", url, true);
     setMeta("twitter:url", url);
