@@ -4,9 +4,9 @@ import { getSupabase, cleanText, slugify } from "./_supabase.js";
 
 const PUBLIC_SITE_URL = "https://www.kairosshopping.com.br";
 
-// FOTOS-FUNDO-PRETO-LARANJA: os 30 produtos aprovados usam a foto com fundo
+// FOTOS-FUNDO-PRETO-LARANJA: os 33 produtos aprovados usam a foto com fundo
 // preto/laranja servida do proprio site; a chave e o nome do arquivo original
-// no Supabase. Os 3 fora do lote continuam com a imagem original.
+// no Supabase. Os 33 produtos ativos usam a foto local.
 const LOCAL_PRODUCT_IMAGES = {
   "par-de-joelheiras-de-compressao-ortopedica-mwks-6906-1780784064961.jpg": "/assets/produtos/par-de-joelheiras-de-compressao-ortopedica-mwks-6906.webp",
   "baba-eletronica-digital-com-camera-vb601-visao-noturna-monitoramento-1781391491317.jpg": "/assets/produtos/baba-eletronica-digital-com-camera-vb601-visao-noturna-monitoramento.webp",
@@ -38,6 +38,9 @@ const LOCAL_PRODUCT_IMAGES = {
   "fone-de-ouvido-bluetooth-air-s-fio-wireless-headphone-aj-d24-prata-p9-1795150993480.png": "/assets/produtos/fone-de-ouvido-bluetooth-air-s-fio-wireless-headphone-aj-d24-prata-p9.webp",
   "produto-ferro-de-passar-a-vapor-aj-120-cores-sortidas-1796176908803.jpg": "/assets/produtos/produto-ferro-de-passar-a-vapor-aj-120-cores-sortidas.webp",
   "kit-skincare-completo-com-serum-de-niacinamida-limpeza-tonico-e-creme-facial-1796436194745.png": "/assets/produtos/kit-skincare-completo-com-serum-de-niacinamida-limpeza-tonico-e-creme-facial.webp",
+  "pincel-de-base-170-chanfrado-para-contorno-e-acabamento-1781398557382.jpg": "/assets/produtos/pincel-de-base-170-chanfrado-para-contorno-e-acabamento.webp",
+  "calca-legging-academia-suplex-lisa-premium-nao-transparece-rosa-g-1780511749374.jpg": "/assets/produtos/calca-legging-academia-suplex-lisa-premium-nao-transparece-rosa-g.webp",
+  "aparador-de-pelos-nariz-1780641691442.png": "/assets/produtos/aparador-de-pelos-nariz.webp",
 };
 function localProductImage(imageUrl, siteUrl) {
   const file = String(imageUrl || "").split("?")[0].split("/").pop();
