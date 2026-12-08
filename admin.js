@@ -303,7 +303,7 @@
     });
     document.getElementById("saveAllButton")?.addEventListener("click", saveCatalog);
     document.getElementById("newProductButton")?.addEventListener("click", () => forms.productForm.reset());
-    forms.productForm?.addEventListener("reset", () => setTimeout(() => { loadProdComp(""); document.dispatchEvent(new CustomEvent("kairos:product-loaded", { detail: null })); }, 0));
+    forms.productForm?.addEventListener("reset", () => setTimeout(() => { loadProdComp(""); fillProductCategorySelects(); document.dispatchEvent(new CustomEvent("kairos:product-loaded", { detail: null })); }, 0));
     document.getElementById("prodComp")?.addEventListener("click", onProdCompClick);
     document.getElementById("prodComp")?.addEventListener("input", (e) => { if (e.target.id === "compSearch") renderProdComp(); });
     document.getElementById("prodComp")?.addEventListener("change", (e) => { if (e.target.id === "compEnabled") comp.disabled = !e.target.checked; });
@@ -341,6 +341,7 @@
     bindAssociations();
     document.getElementById("shortSearch")?.addEventListener("input", renderShortLinks);
     document.getElementById("saveShortLinks")?.addEventListener("click", saveShortLinks);
+    forms.productForm?.elements.category?.addEventListener("change", syncProductSubcategorySelect);
     forms.productForm?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const form = event.currentTarget;
@@ -897,6 +898,7 @@
     renderReports();
     renderLeads();
     fillDatalists();
+    fillProductCategorySelects();
   }
 
   function renderMetrics() {
@@ -1289,6 +1291,7 @@
   function fillProductForm(product) {
     if (!product) return;
     fillObjectForm(forms.productForm, product);
+    fillProductCategorySelects();
     forms.productForm.elements.featured.checked = product.featured !== false;
     forms.productForm.elements.bestSeller.checked = Boolean(product.bestSeller);
     forms.productForm.elements.flashOffer.checked = Boolean(product.flashOffer);
@@ -1359,6 +1362,50 @@
         form.elements[key].value = value ?? "";
       }
     });
+  }
+
+  // FORM-PRODUTO: Categoria e Subcategoria como listas fechadas, so com as
+  // ativas do painel e na ordem do painel; a subcategoria segue a categoria
+  // escolhida. O valor ja gravado do produto e preservado mesmo que a sua
+  // categoria esteja inativa, para a edicao nao trocar nada sozinha.
+  function fillProductCategorySelects() {
+    const form = forms.productForm;
+    if (!form) return;
+    const catSel = form.elements.category;
+    const subSel = form.elements.subcategory;
+    if (!catSel || catSel.tagName !== "SELECT" || !subSel || subSel.tagName !== "SELECT") return;
+    const activeCats = state.categories.filter((c) => c.active !== false).sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
+    const prevCat = catSel.value;
+    catSel.innerHTML = activeCats.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join("");
+    if (prevCat && !activeCats.some((c) => c.name === prevCat)) {
+      const extra = document.createElement("option");
+      extra.value = prevCat;
+      extra.textContent = prevCat;
+      catSel.prepend(extra);
+    }
+    if (prevCat) catSel.value = prevCat;
+    syncProductSubcategorySelect();
+  }
+
+  function syncProductSubcategorySelect() {
+    const form = forms.productForm;
+    if (!form) return;
+    const catSel = form.elements.category;
+    const subSel = form.elements.subcategory;
+    if (!catSel || !subSel || subSel.tagName !== "SELECT") return;
+    const cat = state.categories.find((c) => c.name === catSel.value);
+    const prevSub = subSel.value;
+    const subs = state.subcategories
+      .filter((s) => s.active !== false && (s.categoryId === (cat && cat.id) || s.categoryName === catSel.value))
+      .sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
+    subSel.innerHTML = `<option value="">Sem subcategoria</option>` + subs.map((s) => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join("");
+    if (prevSub && !subs.some((s) => s.name === prevSub) && prevSub !== "") {
+      const extra = document.createElement("option");
+      extra.value = prevSub;
+      extra.textContent = prevSub;
+      subSel.appendChild(extra);
+    }
+    if (prevSub) subSel.value = prevSub;
   }
 
   function fillDatalists() {
