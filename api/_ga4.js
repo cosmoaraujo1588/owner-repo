@@ -75,7 +75,7 @@ export async function gaReport({ days = 7, env = process.env, fetchImpl = fetch 
       // Brasil separado: o usuario so via estrangeiro no topo porque os
       // rastreadores (EUA/RU/Europa) dominavam a lista sem filtro. Aqui o
       // Brasil vem isolado, com sessoes engajadas (gente que ficou na loja).
-      runReport(token, creds.propertyId, { dateRanges, dimensions: [{ name: "country" }], metrics: [{ name: "sessions" }, { name: "totalUsers" }, { name: "engagedSessions" }], dimensionFilter: { filter: { field: { fieldName: "country" }, stringFilter: { matchType: "EXACT", value: "Brazil" } } }, limit: 1 }, fetchImpl)
+      runReport(token, creds.propertyId, { dateRanges, dimensions: [{ name: "country" }], metrics: [{ name: "sessions" }, { name: "totalUsers" }, { name: "engagedSessions" }], dimensionFilter: { filter: { fieldName: "country", stringFilter: { matchType: "EXACT", value: "Brazil" } } }, limit: 1 }, fetchImpl)
     ]);
     const countries = rows(geo).map(([country, sessions, users, engaged]) => ({ country, sessions, users, engaged }));
     const brRow = rows(br)[0] || ["Brazil", 0, 0, 0]; // [pais, sessoes, usuarios, engajadas]
