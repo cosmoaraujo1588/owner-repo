@@ -629,7 +629,15 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       entry.count += 1;
       if (product.subcategory) entry.subs.set(product.subcategory, (entry.subs.get(product.subcategory) || 0) + 1);
     });
-    return Array.from(map.values()).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "pt-BR"));
+    // ORDEM-PAINEL: o menu de departamentos respeita o campo Ordem das
+    // categorias do painel (Natal em 1o, Copa do Mundo por ultimo). Categoria
+    // sem ordem no painel vai para o fim e desempata por quantidade e nome.
+    const panelOrder = new Map();
+    (state.categories || []).forEach((category) => {
+      if (category && category.active !== false) panelOrder.set(categoryKey(category.name), Number(category.order || 0));
+    });
+    const orderOf = (label) => (panelOrder.has(categoryKey(label)) ? panelOrder.get(categoryKey(label)) : 9999);
+    return Array.from(map.values()).sort((a, b) => orderOf(a.label) - orderOf(b.label) || b.count - a.count || a.label.localeCompare(b.label, "pt-BR"));
   }
 
   function renderDepartments() {
@@ -1734,15 +1742,15 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       .sort((a, b) => Number(a.order || 0) - Number(b.order || 0))
       .forEach((category) => {
         const key = categoryKey(category.name);
-        merged.set(key, { id: category.id, label: category.name, key, count: counts[key]?.count || 0 });
+        merged.set(key, { id: category.id, label: category.name, key, order: Number(category.order || 0), count: counts[key]?.count || 0 });
       });
     Object.values(counts).forEach((category) => {
       const key = categoryKey(category.label);
-      if (!merged.has(key)) merged.set(key, { label: category.label, key, count: category.count });
+      if (!merged.has(key)) merged.set(key, { label: category.label, key, order: 9999, count: category.count });
     });
     const categories = [
       { label: "Todos", key: "todos", count: visible.length },
-      ...Array.from(merged.values()).filter((entry) => entry.count > 0).sort((a, b) => (b.count || 0) - (a.count || 0) || a.label.localeCompare(b.label, "pt-BR"))
+      ...Array.from(merged.values()).filter((entry) => entry.count > 0).sort((a, b) => (a.order || 9999) - (b.order || 9999) || (b.count || 0) - (a.count || 0) || a.label.localeCompare(b.label, "pt-BR"))
     ];
     els.categoryRail.innerHTML = categories.map((category) => `
       <button class="category-chip ${state.categoryKey === category.key ? "active" : ""}" type="button" data-category="${escapeHtml(category.label)}" data-category-key="${escapeHtml(category.key)}">
