@@ -90,16 +90,21 @@ async function directUpload(req, res, supabase, action) {
     const path = String(body.path || "");
     if (!Object.values(FOLDERS).some((folder) => path.startsWith(`${folder}/`)) || path.includes("..")) return sendJson(res, 400, { error: "Caminho invalido." });
     const publicUrl = `${IMAGEKIT_ENDPOINT()}/${path}`;
-    try {
-      const response = await fetch(publicUrl, { method: "HEAD", signal: AbortSignal.timeout(8000) });
-      const contentType = response.headers.get("content-type") || "";
-      const length = Number(response.headers.get("content-length")) || 0;
-      const expected = Number(body.size) || 0;
-      const ok = response.ok && /^(image|video)\//i.test(contentType) && (!expected || !length || Math.abs(length - expected) < 1024);
-      return sendJson(res, 200, { ok, status: response.status, contentType, size: length, url: publicUrl });
-    } catch (error) {
-      return sendJson(res, 200, { ok: false, status: 0, error: "Nao foi possivel acessar a URL publica do arquivo.", url: publicUrl });
+    const expected = Number(body.size) || 0;
+    let lastStatus = 0, lastType = "", lastSize = 0;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await fetch(publicUrl, { method: "HEAD", signal: AbortSignal.timeout(8000) });
+        lastStatus = response.status;
+        lastType = response.headers.get("content-type") || "";
+        lastSize = Number(response.headers.get("content-length")) || 0;
+        if (response.ok && /^(image|video)\//i.test(lastType)) {
+          return sendJson(res, 200, { ok: true, status: lastStatus, contentType: lastType, size: lastSize, expected, attempts: attempt + 1, url: publicUrl });
+        }
+      } catch (error) { lastStatus = 0; }
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 700));
     }
+    return sendJson(res, 200, { ok: false, status: lastStatus, contentType: lastType, size: lastSize, expected, attempts: 3, error: "Nao foi possivel confirmar a URL publica do arquivo.", url: publicUrl });
   }
   return sendJson(res, 400, { error: "Acao invalida." });
 }
