@@ -1,6 +1,6 @@
 /* Kairos - pipeline de midias do painel (navegador). Sem bibliotecas externas.
    Imagens: valida pelo conteudo, redimensiona sem cortar/distorcer, converte para WebP (banners) e gera miniatura.
-   Videos: valida formato/tamanho, extrai poster e envia com barra de progresso. Envio DIRETO ao Supabase Storage (URL assinada)
+   Videos: valida formato/tamanho, extrai poster e envia com barra de progresso. Envio DIRETO ao ImageKit (assinatura gerada no servidor)
    e conferencia da URL publica antes de devolver o resultado. */
 (function (root) {
   "use strict";
@@ -384,17 +384,28 @@
     return cfg.authFetch(url, options);
   }
 
-  function putWithProgress(signedUrl, blob, type, onProgress) {
+  function postToImageKit(auth, blob, type, onProgress) {
     return new Promise(function (resolve, reject) {
+      var fd = new FormData();
+      fd.append("file", blob, auth.fileName);
+      fd.append("fileName", auth.fileName);
+      fd.append("folder", auth.folder);
+      fd.append("signature", auth.signature);
+      fd.append("expire", String(auth.expire));
+      fd.append("token", auth.token);
+      fd.append("publicKey", auth.publicKey);
+      fd.append("useUniqueFileName", "false");
       var xhr = new XMLHttpRequest();
-      xhr.open("PUT", signedUrl);
-      xhr.setRequestHeader("content-type", type);
-      xhr.setRequestHeader("x-upsert", "false");
-      xhr.setRequestHeader("cache-control", "max-age=31536000");
+      xhr.open("POST", auth.uploadUrl);
       xhr.upload.onprogress = function (e) { if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100)); };
-      xhr.onload = function () { if (xhr.status >= 200 && xhr.status < 300) resolve(); else reject(new Error("Storage respondeu " + xhr.status)); };
-      xhr.onerror = function () { reject(new Error("Falha de rede ao enviar para o Storage")); };
-      xhr.send(blob);
+      xhr.onload = function () {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try { resolve(JSON.parse(xhr.responseText || "{}")); }
+          catch (e) { resolve({}); }
+        } else reject(new Error("ImageKit respondeu " + xhr.status));
+      };
+      xhr.onerror = function () { reject(new Error("Falha de rede ao enviar para o ImageKit")); };
+      xhr.send(fd);
     });
   }
 
@@ -415,7 +426,7 @@
     var sd = await signed.json().catch(function () { return {}; });
     if (!signed.ok) throw fail(sd.error || "O servidor recusou o envio do arquivo.");
     var path = sd.path, url = sd.publicUrl;
-    try { await putWithProgress(sd.signedUrl, blob, type, opts.onProgress); }
+    try { await postToImageKit(sd, blob, type, opts.onProgress); }
     catch (err) {
       if (blob.size > 4 * 1024 * 1024) throw fail("Falha ao enviar o arquivo (" + err.message + "). Verifique a conexao e tente novamente.");
       var leg = await legacyUpload(blob, purpose, name); path = leg.path; url = leg.url; // arquivos pequenos: caminho alternativo
