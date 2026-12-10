@@ -4,42 +4,42 @@
   const FALLBACK_IMAGE = "/images/placeholder.svg";
   // FOTOS-FUNDO-PRETO-LARANJA: fotos dos 33 produtos aprovados, com o fundo
   // branco removido e o produto sobre o fundo diagonal preto/laranja, servidas
-  // do proprio site (./assets/produtos/). A chave e o nome do arquivo original
-  // no Supabase. Os 33 produtos ativos usam a foto local.
+  // pelo ImageKit (https://ik.imagekit.io/noz7mzntg/produtos/). A chave e o nome do arquivo original
+  // no Supabase. As fotos locais em ./assets/produtos/ ficam como reserva (fallback).
   const KAIROS_LOCAL_PRODUCT_IMAGES = {
-    "par-de-joelheiras-de-compressao-ortopedica-mwks-6906-1780784064961.jpg": "./assets/produtos/par-de-joelheiras-de-compressao-ortopedica-mwks-6906.webp",
-    "baba-eletronica-digital-com-camera-vb601-visao-noturna-monitoramento-1781391491317.jpg": "./assets/produtos/baba-eletronica-digital-com-camera-vb601-visao-noturna-monitoramento.webp",
-    "bolsa-termica-lancheira-para-marmita-com-bolso-lateral-cores-sortidas-1792434134843.jpg": "./assets/produtos/bolsa-termica-lancheira-para-marmita-com-bolso-lateral-cores-sortidas.webp",
-    "massageador-eletrico-cabeca-e-corpo-recarregavel-3-velocidades-com-4-cabecas-de-massagem-bivolt-cores-sortidas-a-jf24-1780511736081.jpg": "./assets/produtos/massageador-eletrico-cabeca-e-corpo-recarregavel-3-velocidades-com-4-cabecas-de-massagem-bivolt-cores-sortidas-a-jf24.webp",
-    "removedor-de-pelos-e-papa-bolinha-eletrico-recarregavel-alta-performance-1780511771147.png": "./assets/produtos/removedor-de-pelos-e-papa-bolinha-eletrico-recarregavel-alta-performance.webp",
-    "kit-10-envelopes-oficiais-panini-copa-do-mundo-fifa-2026-70-figurinhas-1780511789405.png": "./assets/produtos/kit-10-envelopes-oficiais-panini-copa-do-mundo-fifa-2026-70-figurinhas.webp",
-    "album-copa-do-mundo-fifa-2026-livro-ilustrado-colecionavel-1780511814422.png": "./assets/produtos/album-copa-do-mundo-fifa-2026-livro-ilustrado-colecionavel.webp",
-    "1-envelope-panini-de-figurinhas-com-7-cromos-copa-do-mundo-fifa-2026-1780511835597.png": "./assets/produtos/1-envelope-panini-de-figurinhas-com-7-cromos-copa-do-mundo-fifa-2026.webp",
-    "mini-aspirador-automotivo-portatil-recarregavel-premium-potencia-e-praticidade-ao-seu-alcance-1780511853257.jpg": "./assets/produtos/mini-aspirador-automotivo-portatil-recarregavel-premium-potencia-e-praticidade-ao-seu-alcance.webp",
-    "conjunto-de-12-pecas-torcedor-copa-do-mundo-2026-1780511988994.png": "./assets/produtos/conjunto-de-12-pecas-torcedor-copa-do-mundo-2026.webp",
-    "jarra-garrafa-termica-1l-preto-com-termometro-digital-1780512001712.jpg": "./assets/produtos/jarra-garrafa-termica-1l-preto-com-termometro-digital.webp",
-    "p9-fone-de-ouvido-bluetooth-air-s-fio-wireless-headphone-aj-d24-preto-1780512017660.png": "./assets/produtos/p9-fone-de-ouvido-bluetooth-air-s-fio-wireless-headphone-aj-d24-preto.webp",
-    "controle-sem-fio-para-playstation-4-com-iluminacao-led-e-conexao-wireless-1780512032963.png": "./assets/produtos/controle-sem-fio-para-playstation-4-com-iluminacao-led-e-conexao-wireless.webp",
-    "mini-pistola-de-massagem-eletrica-com-acessorios-e-6-modos-de-velocidade-cores-sortidas-1780512052325.png": "./assets/produtos/mini-pistola-de-massagem-eletrica-com-acessorios-e-6-modos-de-velocidade-cores-sortidas.webp",
-    "relogio-digital-skmei-1780512071089.jpg": "./assets/produtos/relogio-digital-skmei.webp",
-    "mini-projetor-portatil-led-1080p-600-lumens-hdmi-yg300-1780897340916.jpg": "./assets/produtos/mini-projetor-portatil-led-1080p-600-lumens-hdmi-yg300.webp",
-    "preto-escova-alisadora-eletrica-bivolt-1781240023594.jpg": "./assets/produtos/preto-escova-alisadora-eletrica-bivolt.webp",
-    "calcinha-feminina-tamanho-grande-respiravel-com-embalagem-individual-1781246213919.jpg": "./assets/produtos/calcinha-feminina-tamanho-grande-respiravel-com-embalagem-individual.webp",
-    "mini-massageador-eletrico-portatil-recarregavel-eletroterapia-pescoco-1781310548090.jpg": "./assets/produtos/mini-massageador-eletrico-portatil-recarregavel-eletroterapia-pescoco.webp",
-    "gel-de-massagem-corporal-para-joelhos-ombros-e-articulacoes-1781378700412.jpg": "./assets/produtos/gel-de-massagem-corporal-para-joelhos-ombros-e-articulacoes.webp",
-    "camisa-masculina-manga-longa-stretch-antiamassado-corte-europeu-tam-43-1781936214302.jpg": "./assets/produtos/camisa-masculina-manga-longa-stretch-antiamassado-corte-europeu-tam-43.webp",
-    "jogo-de-ferramentas-com-46-pecas-soquete-aco-c-maleta-uso-automotivel-e-domestico-cores-sortidas-1782002027189.jpg": "./assets/produtos/jogo-de-ferramentas-com-46-pecas-soquete-aco-c-maleta-uso-automotivel-e-domestico-cores-sortidas.webp",
-    "adesivo-de-silicone-anti-rugas-1783641525686.jpg": "./assets/produtos/adesivo-de-silicone-anti-rugas.webp",
-    "bracelete-feminino-vintage-com-perolas-e-detalhes-dourados-estilo-europeu-1793653110147.jpg": "./assets/produtos/bracelete-feminino-vintage-com-perolas-e-detalhes-dourados-estilo-europeu.webp",
-    "rede-pisca-pisca-natal-96-leds-1-5m-branco-frio-110v-bp-n016-1793650361856.jpg": "./assets/produtos/rede-pisca-pisca-natal-96-leds-1-5m-branco-frio-110v-bp-n016.webp",
-    "projetor-de-natal-astronauta-bivolt-1794711769817.jpg": "./assets/produtos/projetor-de-natal-astronauta-bivolt.webp",
-    "esfoliante-facial-2-0-para-skincare-1794963234031.jpg": "./assets/produtos/esfoliante-facial-2-0-para-skincare.webp",
-    "fone-de-ouvido-bluetooth-air-s-fio-wireless-headphone-aj-d24-prata-p9-1795150993480.png": "./assets/produtos/fone-de-ouvido-bluetooth-air-s-fio-wireless-headphone-aj-d24-prata-p9.webp",
-    "produto-ferro-de-passar-a-vapor-aj-120-cores-sortidas-1796176908803.jpg": "./assets/produtos/produto-ferro-de-passar-a-vapor-aj-120-cores-sortidas.webp",
-    "kit-skincare-completo-com-serum-de-niacinamida-limpeza-tonico-e-creme-facial-1796436194745.png": "./assets/produtos/kit-skincare-completo-com-serum-de-niacinamida-limpeza-tonico-e-creme-facial.webp",
-    "pincel-de-base-170-chanfrado-para-contorno-e-acabamento-1781398557382.jpg": "./assets/produtos/pincel-de-base-170-chanfrado-para-contorno-e-acabamento.webp",
-    "calca-legging-academia-suplex-lisa-premium-nao-transparece-rosa-g-1780511749374.jpg": "./assets/produtos/calca-legging-academia-suplex-lisa-premium-nao-transparece-rosa-g.webp",
-    "aparador-de-pelos-nariz-1780641691442.png": "./assets/produtos/aparador-de-pelos-nariz.webp",
+    "par-de-joelheiras-de-compressao-ortopedica-mwks-6906-1780784064961.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/par-de-joelheiras-de-compressao-ortopedica-mwks-6906.webp",
+    "baba-eletronica-digital-com-camera-vb601-visao-noturna-monitoramento-1781391491317.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/baba-eletronica-digital-com-camera-vb601-visao-noturna-monitoramento.webp",
+    "bolsa-termica-lancheira-para-marmita-com-bolso-lateral-cores-sortidas-1792434134843.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/bolsa-termica-lancheira-para-marmita-com-bolso-lateral-cores-sortidas.webp",
+    "massageador-eletrico-cabeca-e-corpo-recarregavel-3-velocidades-com-4-cabecas-de-massagem-bivolt-cores-sortidas-a-jf24-1780511736081.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/massageador-eletrico-cabeca-e-corpo-recarregavel-3-velocidades-com-4-cabecas-de-massagem-bivolt-cores-sortidas-a-jf24.webp",
+    "removedor-de-pelos-e-papa-bolinha-eletrico-recarregavel-alta-performance-1780511771147.png": "https://ik.imagekit.io/noz7mzntg/produtos/removedor-de-pelos-e-papa-bolinha-eletrico-recarregavel-alta-performance.webp",
+    "kit-10-envelopes-oficiais-panini-copa-do-mundo-fifa-2026-70-figurinhas-1780511789405.png": "https://ik.imagekit.io/noz7mzntg/produtos/kit-10-envelopes-oficiais-panini-copa-do-mundo-fifa-2026-70-figurinhas.webp",
+    "album-copa-do-mundo-fifa-2026-livro-ilustrado-colecionavel-1780511814422.png": "https://ik.imagekit.io/noz7mzntg/produtos/album-copa-do-mundo-fifa-2026-livro-ilustrado-colecionavel.webp",
+    "1-envelope-panini-de-figurinhas-com-7-cromos-copa-do-mundo-fifa-2026-1780511835597.png": "https://ik.imagekit.io/noz7mzntg/produtos/1-envelope-panini-de-figurinhas-com-7-cromos-copa-do-mundo-fifa-2026.webp",
+    "mini-aspirador-automotivo-portatil-recarregavel-premium-potencia-e-praticidade-ao-seu-alcance-1780511853257.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/mini-aspirador-automotivo-portatil-recarregavel-premium-potencia-e-praticidade-ao-seu-alcance.webp",
+    "conjunto-de-12-pecas-torcedor-copa-do-mundo-2026-1780511988994.png": "https://ik.imagekit.io/noz7mzntg/produtos/conjunto-de-12-pecas-torcedor-copa-do-mundo-2026.webp",
+    "jarra-garrafa-termica-1l-preto-com-termometro-digital-1780512001712.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/jarra-garrafa-termica-1l-preto-com-termometro-digital.webp",
+    "p9-fone-de-ouvido-bluetooth-air-s-fio-wireless-headphone-aj-d24-preto-1780512017660.png": "https://ik.imagekit.io/noz7mzntg/produtos/p9-fone-de-ouvido-bluetooth-air-s-fio-wireless-headphone-aj-d24-preto.webp",
+    "controle-sem-fio-para-playstation-4-com-iluminacao-led-e-conexao-wireless-1780512032963.png": "https://ik.imagekit.io/noz7mzntg/produtos/controle-sem-fio-para-playstation-4-com-iluminacao-led-e-conexao-wireless.webp",
+    "mini-pistola-de-massagem-eletrica-com-acessorios-e-6-modos-de-velocidade-cores-sortidas-1780512052325.png": "https://ik.imagekit.io/noz7mzntg/produtos/mini-pistola-de-massagem-eletrica-com-acessorios-e-6-modos-de-velocidade-cores-sortidas.webp",
+    "relogio-digital-skmei-1780512071089.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/relogio-digital-skmei.webp",
+    "mini-projetor-portatil-led-1080p-600-lumens-hdmi-yg300-1780897340916.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/mini-projetor-portatil-led-1080p-600-lumens-hdmi-yg300.webp",
+    "preto-escova-alisadora-eletrica-bivolt-1781240023594.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/preto-escova-alisadora-eletrica-bivolt.webp",
+    "calcinha-feminina-tamanho-grande-respiravel-com-embalagem-individual-1781246213919.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/calcinha-feminina-tamanho-grande-respiravel-com-embalagem-individual.webp",
+    "mini-massageador-eletrico-portatil-recarregavel-eletroterapia-pescoco-1781310548090.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/mini-massageador-eletrico-portatil-recarregavel-eletroterapia-pescoco.webp",
+    "gel-de-massagem-corporal-para-joelhos-ombros-e-articulacoes-1781378700412.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/gel-de-massagem-corporal-para-joelhos-ombros-e-articulacoes.webp",
+    "camisa-masculina-manga-longa-stretch-antiamassado-corte-europeu-tam-43-1781936214302.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/camisa-masculina-manga-longa-stretch-antiamassado-corte-europeu-tam-43.webp",
+    "jogo-de-ferramentas-com-46-pecas-soquete-aco-c-maleta-uso-automotivel-e-domestico-cores-sortidas-1782002027189.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/jogo-de-ferramentas-com-46-pecas-soquete-aco-c-maleta-uso-automotivel-e-domestico-cores-sortidas.webp",
+    "adesivo-de-silicone-anti-rugas-1783641525686.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/adesivo-de-silicone-anti-rugas.webp",
+    "bracelete-feminino-vintage-com-perolas-e-detalhes-dourados-estilo-europeu-1793653110147.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/bracelete-feminino-vintage-com-perolas-e-detalhes-dourados-estilo-europeu.webp",
+    "rede-pisca-pisca-natal-96-leds-1-5m-branco-frio-110v-bp-n016-1793650361856.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/rede-pisca-pisca-natal-96-leds-1-5m-branco-frio-110v-bp-n016.webp",
+    "projetor-de-natal-astronauta-bivolt-1794711769817.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/projetor-de-natal-astronauta-bivolt.webp",
+    "esfoliante-facial-2-0-para-skincare-1794963234031.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/esfoliante-facial-2-0-para-skincare.webp",
+    "fone-de-ouvido-bluetooth-air-s-fio-wireless-headphone-aj-d24-prata-p9-1795150993480.png": "https://ik.imagekit.io/noz7mzntg/produtos/fone-de-ouvido-bluetooth-air-s-fio-wireless-headphone-aj-d24-prata-p9.webp",
+    "produto-ferro-de-passar-a-vapor-aj-120-cores-sortidas-1796176908803.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/produto-ferro-de-passar-a-vapor-aj-120-cores-sortidas.webp",
+    "kit-skincare-completo-com-serum-de-niacinamida-limpeza-tonico-e-creme-facial-1796436194745.png": "https://ik.imagekit.io/noz7mzntg/produtos/kit-skincare-completo-com-serum-de-niacinamida-limpeza-tonico-e-creme-facial.webp",
+    "pincel-de-base-170-chanfrado-para-contorno-e-acabamento-1781398557382.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/pincel-de-base-170-chanfrado-para-contorno-e-acabamento.webp",
+    "calca-legging-academia-suplex-lisa-premium-nao-transparece-rosa-g-1780511749374.jpg": "https://ik.imagekit.io/noz7mzntg/produtos/calca-legging-academia-suplex-lisa-premium-nao-transparece-rosa-g.webp",
+    "aparador-de-pelos-nariz-1780641691442.png": "https://ik.imagekit.io/noz7mzntg/produtos/aparador-de-pelos-nariz.webp",
   };
   function kairosLocalImage(value) {
     const src = String(value || "");
@@ -47,7 +47,7 @@
     const file = src.split("?")[0].split("/").pop();
     return KAIROS_LOCAL_PRODUCT_IMAGES[file] || src;
   }
-  const DEFAULT_HERO_BANNERS = [
+  document.addEventListener("error", function (event) { const img = event.target; if (!img || img.tagName !== "IMG") return; const src = String(img.src || ""); if (!src.startsWith("https://ik.imagekit.io/noz7mzntg/produtos/") || img.dataset.imagekitFallback) return; const base = src.split("/").pop(); if (!base) return; img.dataset.imagekitFallback = "1"; img.src = "./assets/produtos/" + base; }, true); const DEFAULT_HERO_BANNERS = [
     {
     id: "kairos-capa-2026",
       title: "Kairos Shopping",
