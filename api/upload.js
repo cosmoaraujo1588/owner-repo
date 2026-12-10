@@ -1,4 +1,5 @@
 import { getSupabase, isAdmin, sendJson, slugify } from "./_supabase.js";
+import { createHmac } from "node:crypto";
 
 const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
 const MAX_VIDEO_SIZE = 25 * 1024 * 1024;
@@ -23,10 +24,20 @@ export const config = {
   }
 };
 
-// ---------- Upload direto ao Storage (URL assinada) ----------
-// O arquivo NAO passa pela funcao serverless (limite de ~4,5 MB da Vercel): o navegador envia direto ao Supabase Storage com
-// um token de uso unico gerado aqui, apos validar permissao de admin, formato e tamanho. Nenhuma chave administrativa vai ao navegador.
+// ---------- Upload direto ao ImageKit (assinatura gerada no servidor) ----------
+// O arquivo NAO passa pela funcao serverless (limite de ~4,5 MB da Vercel): o navegador envia direto ao ImageKit com
+// uma assinatura gerada aqui, apos validar permissao de admin, formato e tamanho. A chave privada nunca vai ao navegador:
+// so a assinatura, o token e a chave publica sao devolvidos ao painel.
 const BUCKET = () => process.env.SUPABASE_STORAGE_BUCKET || "kairos-public";
+const IMAGEKIT_ENDPOINT = () => (process.env.IMAGEKIT_URL_ENDPOINT || "https://ik.imagekit.io/noz7mzntg").replace(/\/$/, "");
+const IMAGEKIT_PUBLIC_KEY = () => process.env.IMAGEKIT_PUBLIC_KEY || "";
+const IMAGEKIT_PRIVATE_KEY = () => process.env.IMAGEKIT_PRIVATE_KEY || "";
+function imagekitAuth() {
+  const token = Math.random().toString(16).slice(2) + Date.now().toString(16);
+  const expire = Math.floor(Date.now() / 1000) + 3600;
+  const signature = createHmac("sha1", IMAGEKIT_PRIVATE_KEY()).update(token + expire).digest("hex");
+  return { token, expire, signature };
+}
 const DIRECT_IMAGE_TYPES = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"]]);
 const DIRECT_VIDEO_TYPES = new Map([["video/mp4", "mp4"], ["video/webm", "webm"]]);
 const DIRECT_MAX_IMAGE = 8 * 1024 * 1024;
@@ -68,15 +79,17 @@ async function directUpload(req, res, supabase, action) {
     const limit = isVideo ? await videoLimitBytes(supabase) : DIRECT_MAX_IMAGE;
     if (size > limit) return sendJson(res, 413, { error: `Arquivo muito grande (${(size / 1048576).toFixed(1)} MB). Limite: ${Math.round(limit / 1048576)} MB.${isVideo ? " Comprima o video antes de enviar." : ""}` });
     const path = buildUploadPath({ purpose: body.purpose, name: body.name, extension });
-    const signed = await supabase.storage.from(bucket).createSignedUploadUrl(path);
-    if (signed.error || !signed.data?.signedUrl) return sendJson(res, 500, { error: signed.error?.message || "Nao foi possivel autorizar o upload." });
-    const publicUrl = supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
-    return sendJson(res, 200, { path, signedUrl: signed.data.signedUrl, token: signed.data.token, publicUrl, contentType, maxBytes: limit });
+    const auth = imagekitAuth();
+    if (!IMAGEKIT_PRIVATE_KEY() || !IMAGEKIT_PUBLIC_KEY()) return sendJson(res, 503, { error: "ImageKit nao configurado" });
+    const folder = path.split("/")[0];
+    const fileName = path.split("/").slice(1).join("/");
+    const publicUrl = `${IMAGEKIT_ENDPOINT()}/${path}`;
+    return sendJson(res, 200, { path, publicUrl, uploadUrl: "https://upload.imagekit.io/api/v1/files/upload", signature: auth.signature, token: auth.token, expire: auth.expire, publicKey: IMAGEKIT_PUBLIC_KEY(), fileName, folder, contentType, maxBytes: limit });
   }
   if (action === "verify") {
     const path = String(body.path || "");
     if (!Object.values(FOLDERS).some((folder) => path.startsWith(`${folder}/`)) || path.includes("..")) return sendJson(res, 400, { error: "Caminho invalido." });
-    const publicUrl = supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+    const publicUrl = `${IMAGEKIT_ENDPOINT()}/${path}`;
     try {
       const response = await fetch(publicUrl, { method: "HEAD", signal: AbortSignal.timeout(8000) });
       const contentType = response.headers.get("content-type") || "";
@@ -95,7 +108,6 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return sendJson(res, 405, { error: "Method not allowed" });
   if (!isAdmin(req)) return sendJson(res, 401, { error: "Unauthorized" });
   const supabase = getSupabase();
-  if (!supabase) return sendJson(res, 503, { error: "Supabase not configured" });
   const action = String(req.query?.action || "");
   if (action === "sign" || action === "verify") return directUpload(req, res, supabase, action);
 
@@ -131,22 +143,23 @@ export default async function handler(req, res) {
   const safeName = slugify(nameFromTitle || nameFromFile || "produto");
   const purpose = String(parsed.fields?.purpose || "").toLowerCase();
   const folder = isVideo ? "banner-videos" : purpose.includes("banner") ? "banners" : "products";
-  const fileName = `${folder}/${safeName}-${Date.now()}.${extension}`;
-  const result = await supabase.storage
-    .from(process.env.SUPABASE_STORAGE_BUCKET || "kairos-public")
-    .upload(fileName, parsed.buffer, {
-      contentType: mime,
-      upsert: false
-    });
-
-  if (result.error) return sendJson(res, 500, { error: result.error.message });
-  const publicUrl = supabase.storage
-    .from(process.env.SUPABASE_STORAGE_BUCKET || "kairos-public")
-    .getPublicUrl(fileName).data.publicUrl;
-  if (!publicUrl || !/^https:\/\//i.test(publicUrl)) {
+  const fileName = `${safeName}-${Date.now()}.${extension}`;
+  const form = new FormData();
+  form.append("file", new Blob([parsed.buffer], { type: mime }), fileName);
+  form.append("fileName", fileName);
+  form.append("folder", folder);
+  form.append("useUniqueFileName", "false");
+  const ikResponse = await fetch("https://upload.imagekit.io/api/v1/files/upload", {
+    method: "POST",
+    headers: { Authorization: "Basic " + Buffer.from(IMAGEKIT_PRIVATE_KEY() + ":").toString("base64") },
+    body: form
+  });
+  const result = await ikResponse.json().catch(() => ({}));
+  if (!ikResponse.ok) return sendJson(res, 500, { error: result.message || "Falha no envio ao ImageKit." });
+  if (!result.url || !/^https:\/\//i.test(result.url)) {
     return sendJson(res, 500, { error: "Nao foi possivel gerar URL publica da imagem." });
   }
-  sendJson(res, 200, { url: publicUrl, path: fileName });
+  sendJson(res, 200, { url: result.url, path: `${folder}/${result.name}` });
 }
 
 export function sniffImage(buffer) {
