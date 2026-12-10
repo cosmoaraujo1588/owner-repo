@@ -31,7 +31,7 @@ export function productPageUrl(product) {
   return `${SITE_URL}/produto/${encodeURIComponent(slugify(product.title || product.id))}`;
 }
 
-// Foto do produto com fundo preto/laranja servida do proprio site.
+// Foto do produto com fundo preto/laranja servida pelo ImageKit.
 // Os arquivos locais seguem o nome da foto original do Supabase sem o
 // sufixo numerico e com extensao .webp. Sem foto local, retorna null e
 // quem chama usa a URL original do Supabase.
@@ -40,7 +40,7 @@ export function localProductImageUrl(imageUrl) {
   if (!file) return null;
   const base = file.replace(/\.[^.]+$/, "").replace(/-\d{10,}$/, "");
   if (!base) return null;
-  return `${SITE_URL}/assets/produtos/${base}.webp`;
+  return `https://ik.imagekit.io/noz7mzntg/produtos/${base}.webp`;
 }
 
 export function productImageUrl(product) {
