@@ -74,8 +74,8 @@ export function feedRow(product) {
     description,
     link: productPageUrl(product),
     image_link: productImageUrl(product),
-    price: priceBrl(price),
-    sale_price: oldPrice > price ? priceBrl(oldPrice) : "",
+    price: priceBrl(oldPrice > price ? oldPrice : price),
+    sale_price: oldPrice > price ? priceBrl(price) : "",
     availability: "in stock",
     condition: "new",
     brand: "Kairos Shopping"
