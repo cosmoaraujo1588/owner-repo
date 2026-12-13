@@ -104,8 +104,9 @@ function injectProductMeta(html, product, slug, siteUrl) {
   const ogImage = wideOgImage(image, siteUrl);
   const isWideOgImage = ogImage !== image;
   const isLocalProductImage = image.startsWith(`${siteUrl}/assets/produtos/`) || image.startsWith("https://ik.imagekit.io/noz7mzntg/produtos/");
-  const imageWidth = isWideOgImage ? "1200" : isLocalProductImage ? "800" : "";
-  const imageHeight = isWideOgImage ? "630" : isLocalProductImage ? "800" : "";
+  const isImageKitImage = image.includes("ik.imagekit.io");
+  const imageWidth = isWideOgImage ? "1200" : isLocalProductImage ? "800" : isImageKitImage ? "1200" : "";
+  const imageHeight = isWideOgImage ? "630" : isLocalProductImage ? "800" : isImageKitImage ? "1200" : "";
   const imageType = /\.png(\?|$)/i.test(ogImage) ? "image/png" : /\.webp(\?|$)/i.test(ogImage) ? "image/webp" : "image/jpeg";
   const jsonLd = {
     "@context": "https://schema.org",
