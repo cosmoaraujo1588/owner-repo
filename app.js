@@ -1701,7 +1701,9 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
         if (action === "next") state.catalogPage += 1;
         if (button.dataset.page) state.catalogPage = Number(button.dataset.page);
         renderProducts();
-        document.getElementById("produtos")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (action !== "more") {
+          document.getElementById("produtos")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       });
     });
   }
