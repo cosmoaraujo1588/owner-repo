@@ -1856,6 +1856,48 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     `;
   }
 
+  // Secoes da home por categoria: titulo + Ver todos + carrossel compacto.
+  // Ordem dos departamentos (state.categories); categoria com menos de 3
+  // produtos visiveis nao vira secao. Reutiliza productCard() e o mesmo
+  // filtro de visibilidade (isVisible) das outras vitrines.
+  function renderCategorySections() {
+    const host = document.getElementById("categorySections");
+    if (!host) return;
+    const groups = new Map();
+    state.products.filter(isVisible).forEach((item) => {
+      const label = String(item.category || "").trim();
+      if (!label || categoryKey(label) === "todos") return;
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label).push(item);
+    });
+    const order = new Map();
+    (state.categories || []).filter((cat) => cat.active !== false).forEach((cat, index) => {
+      const label = String(cat.name || cat.label || cat.title || "").trim();
+      if (label && !order.has(categoryKey(label))) order.set(categoryKey(label), index);
+    });
+    const rank = (label) => (order.has(categoryKey(label)) ? order.get(categoryKey(label)) : 9999);
+    const sections = Array.from(groups.entries())
+      .filter((entry) => entry[1].length >= 3)
+      .sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0], "pt-BR"));
+    host.innerHTML = sections.map((entry) => {
+      const label = entry[0];
+      const items = entry[1].slice().sort((a, b) =>
+        Number(Boolean(b.bestSeller)) - Number(Boolean(a.bestSeller)) ||
+        (Number(a.order || 9999) - Number(b.order || 9999))
+      ).slice(0, 6);
+      return '<section class="block category-section">' +
+        '<div class="block-head"><div><h2>' + escapeHtml(label) + '</h2></div>' +
+        '<button type="button" class="see-all category-see-all" data-category-section="' + escapeHtml(label) + '">Ver todos <svg class="ic" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div>' +
+        '<div class="product-grid scroller category-scroller">' + items.map(productCard).join("") + '</div>' +
+        '</section>';
+    }).join("");
+    host.querySelectorAll("[data-category-section]").forEach((button) => {
+      button.addEventListener("click", () => selectCategory(button.dataset.categorySection, ""));
+    });
+    const wrap = document.getElementById("categorias-home");
+    if (wrap) wrap.hidden = sections.length === 0;
+  }
+
   function renderProducts() {
     const visible = state.products.filter(isVisible);
     const best = visible.filter((item) => item.bestSeller).slice(0, 8);
@@ -1875,6 +1917,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       els.catalogCount.textContent = `${formatNumber(catalog.length)} ${scope}`;
     }
     if (els.emptyProducts) els.emptyProducts.hidden = catalog.length > 0;
+    renderCategorySections();
     renderSidebar();
   }
 
