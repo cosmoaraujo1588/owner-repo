@@ -1873,7 +1873,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     const order = new Map();
     (state.categories || []).filter((cat) => cat.active !== false).forEach((cat, index) => {
       const label = String(cat.name || cat.label || cat.title || "").trim();
-      if (label && !order.has(categoryKey(label))) order.set(categoryKey(label), index);
+      if (label && !order.has(categoryKey(label))) order.set(categoryKey(label), cat.order == null ? index : Number(cat.order));
     });
     const rank = (label) => (order.has(categoryKey(label)) ? order.get(categoryKey(label)) : 9999);
     const sections = Array.from(groups.entries())
@@ -1886,7 +1886,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
         (Number(a.order || 9999) - Number(b.order || 9999))
       ).slice(0, 6);
       return '<section class="block category-section">' +
-        '<div class="block-head"><div><h2>' + escapeHtml(label) + '</h2></div>' +
+        '<div class="block-head"><div><h2>' + escapeHtml(displayName(label)) + '</h2></div>' +
         '<button type="button" class="see-all category-see-all" data-category-section="' + escapeHtml(label) + '">Ver todos <svg class="ic" aria-hidden="true"><use href="#i-arrow"></use></svg></button></div>' +
         '<div class="product-grid scroller category-scroller">' + items.map(productCard).join("") + '</div>' +
         '</section>';
