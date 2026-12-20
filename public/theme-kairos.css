@@ -76,6 +76,10 @@ a, button, input, select, textarea { transition: background-color 0.18s ease, co
 .site-header .search button:hover { background: var(--kairos-orange-d); }
 .site-header .search-suggestions { border-radius: 12px; box-shadow: var(--kairos-shadow-lg); }
 .site-header .search-suggestions button:hover { background: var(--kairos-orange-soft); }
+.site-header .search-suggestions { background: #fff; }
+.site-header .search-suggestions button { background: #fff; color: var(--kairos-ink); text-align: left; }
+.site-header .search-suggestions button span { color: var(--kairos-ink); }
+.site-header .search-suggestions button small { color: var(--kairos-orange-d); font-weight: 700; }
 
 /* ---------- UMA navegação de departamentos (a única da loja) ---------- */
 .department-nav {
