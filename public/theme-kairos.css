@@ -80,6 +80,21 @@ a, button, input, select, textarea { transition: background-color 0.18s ease, co
 .site-header .search-suggestions button { background: #fff; color: var(--kairos-ink); text-align: left; }
 .site-header .search-suggestions button span { color: var(--kairos-ink); }
 .site-header .search-suggestions button small { color: var(--kairos-orange-d); font-weight: 700; }
+/* ---------- Home por categorias: secoes compactas com Ver todos ---------- */
+#categorias-home { max-width: 100%; min-width: 0; }
+#categorias-home .category-section { margin-top: 18px; }
+.category-section .block-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.category-see-all { background: none; border: 0; cursor: pointer; font: inherit; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 6px 2px; flex: none; }
+.category-scroller { display: flex; gap: 14px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 4px 2px 14px; max-width: 100%; scrollbar-width: thin; scrollbar-color: var(--kairos-orange) var(--kairos-line); }
+.category-scroller .product-card { flex: 0 0 260px; scroll-snap-align: start; min-width: 0; }
+@media (max-width: 760px) {
+  #categorias-home .category-section { margin-top: 8px; }
+  .category-scroller { gap: 8px; padding: 0 2px 8px; }
+  .category-scroller .product-card { flex-basis: 44%; }
+}
+@media (max-width: 380px) {
+  .category-scroller .product-card { flex-basis: 46%; }
+}
 
 /* ---------- UMA navegação de departamentos (a única da loja) ---------- */
 .department-nav {
