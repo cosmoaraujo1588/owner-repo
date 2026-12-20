@@ -255,6 +255,20 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       searchAllDepartments();
       trackEvent("search", { query: state.search });
       if (state.search) trackPixel("Search", { search_string: state.search });
+      if (state.search) {
+        const matches = filterProducts(state.products);
+        const exactMatches = matches.filter(
+          (product) => normalizeTerm(product.title) === normalizeTerm(state.search)
+        );
+        const target =
+          matches.length === 1 ? matches[0] : exactMatches.length === 1 ? exactMatches[0] : null;
+        if (target) {
+          resetCatalogPagination();
+          hideSuggestions();
+          openProduct(target.id);
+          return;
+        }
+      }
       resetCatalogPagination();
       hideSuggestions();
       renderProducts();
