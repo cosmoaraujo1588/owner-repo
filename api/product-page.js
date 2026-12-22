@@ -75,15 +75,42 @@ export default async function handler(req, res) {
 }
 
 async function findProduct(slug) {
+  if (!slug) return null;
   const supabase = getSupabase();
-  if (!supabase || !slug) return null;
-  const { data, error } = await supabase
-    .from("products")
-    .select("id,title,category,subcategory,price,old_price,short_description,description,image_url,checkout_url,active")
-    .eq("active", true)
-    .limit(500);
-  if (error) return null;
-  return (data || []).find((product) => slugify(product.title || product.id) === slug || product.id === slug) || null;
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("products")
+      .select("id,title,category,subcategory,price,old_price,short_description,description,image_url,checkout_url,active")
+      .eq("active", true)
+      .limit(1000);
+    if (!error) {
+      const found = (data || []).find((product) => slugify(product.title || product.id) === slug || product.id === slug);
+      if (found) return found;
+    }
+  }
+  // Emergencia 2026-12-21: com o Supabase restrito, a pagina do produto usa
+  // o catalogo reserva (seed) para nao retornar 404 nos links compartilhados.
+  try {
+    const seed = await readFile(path.join(process.cwd(), "public", "data", "seed-products.js"), "utf8");
+    const products = JSON.parse(seed.slice(seed.indexOf("["), seed.lastIndexOf("]") + 1));
+    const item = products.find((product) => product.visible !== false && (product.id === slug || slugify(product.title || product.id) === slug));
+    if (!item) return null;
+    return {
+      id: item.id,
+      title: item.title,
+      category: item.category,
+      subcategory: item.subcategory,
+      price: item.price,
+      old_price: item.oldPrice,
+      short_description: item.shortDescription,
+      description: item.description,
+      image_url: item.image,
+      checkout_url: item.checkoutUrl,
+      active: true
+    };
+  } catch {
+    return null;
+  }
 }
 
 function injectProductMeta(html, product, slug, siteUrl) {
