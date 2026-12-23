@@ -1,7 +1,7 @@
 {
   "version": 2,
   "cleanUrls": true,
-  "trailingSlash": false,
+  "trailingSlash": false, "functions": { "api/product-page.js": { "includeFiles": "public/{index.html,data/seed-products.js}" } },
   "headers": [
     {
       "source": "/(.*)",
