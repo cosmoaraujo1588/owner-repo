@@ -64,7 +64,7 @@ function wideOgImage(image, siteUrl) {
 
 export default async function handler(req, res) {
   const slug = cleanText(req.query?.slug || "", 180);
-  const product = await findProduct(slug);
+  const product = await findProduct(slug, req);
   const html = await readFile(path.join(process.cwd(), "public", "index.html"), "utf8");
   const siteUrl = requestOrigin(req);
   const finalHtml = product ? injectProductMeta(html, product, slug, siteUrl) : injectBase(html);
@@ -74,7 +74,7 @@ export default async function handler(req, res) {
   res.end(finalHtml);
 }
 
-async function findProduct(slug) {
+/* Correcao 2026-12-23: o seed ganhou um IIFE (topo Mais vendidos) depois do array; usar lastIndexOf("]") capturava o fechamento desse script e o JSON.parse falhava, gerando 404. Parsear so o primeiro array, balanceando chaves e ignorando strings. */ function parseSeedProducts(seed) { const start = seed.indexOf("["); if (start < 0) return []; let depth = 0; let inString = false; let escaped = false; for (let i = start; i < seed.length; i += 1) { const ch = seed[i]; if (inString) { if (escaped) escaped = false; else if (ch === "\") escaped = true; else if (ch === '"') inString = false; continue; } if (ch === '"') inString = true; else if (ch === "[" || ch === "{") depth += 1; else if (ch === "]" || ch === "}") { depth -= 1; if (depth === 0) return JSON.parse(seed.slice(start, i + 1)); } } return []; } async function loadSeedText(req) { try { return await readFile(path.join(process.cwd(), "public/data/seed-products.js"), "utf8"); } catch { const host = req && req.headers && req.headers.host; const origins = [host ? `https://${host}` : null, PUBLIC_SITE_URL].filter(Boolean); for (const origin of origins) { try { const response = await fetch(`${origin}/data/seed-products.js`); if (response.ok) return await response.text(); } catch { /* tenta a proxima origem */ } } throw new Error("seed indisponivel"); } } async function findProduct(slug, req) {
   if (!slug) return null;
   const supabase = getSupabase();
   if (supabase) {
@@ -91,8 +91,8 @@ async function findProduct(slug) {
   // Emergencia 2026-12-21: com o Supabase restrito, a pagina do produto usa
   // o catalogo reserva (seed) para nao retornar 404 nos links compartilhados.
   try {
-    const seed = await readFile(path.join(process.cwd(), "public", "data", "seed-products.js"), "utf8");
-    const products = JSON.parse(seed.slice(seed.indexOf("["), seed.lastIndexOf("]") + 1));
+    const seed = await loadSeedText(req);
+    const products = parseSeedProducts(seed);
     const item = products.find((product) => product.visible !== false && (product.id === slug || slugify(product.title || product.id) === slug));
     if (!item) return null;
     return {
