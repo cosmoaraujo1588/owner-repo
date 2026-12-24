@@ -1062,7 +1062,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     const faq = [
       ["Qual o prazo de entrega?", "Após a confirmação do pagamento, seu pedido é processado em até 2 dias úteis. O tempo total para recebimento varia entre 3 e 15 dias úteis, dependendo da sua localidade, com frete grátis para todo o Brasil. Você acompanha tudo pelo rastreamento direto no site."],
       ["Como recebo o código de rastreamento?", "Após a confirmação da compra, você receberá um e-mail com o código de rastreamento do seu pedido. Com ele, você acompanha cada etapa da entrega direto no site, até o recebimento do produto."],
-      ["A compra e segura?", "A compra e finalizada em checkout externo oficial do produto, com os metodos de pagamento disponibilizados pela plataforma parceira."],
+      ["A compra é segura?", "Sua compra é finalizada no checkout oficial do produto, em ambiente seguro e protegido por criptografia SSL. Você pode pagar no Pix ou no cartão de crédito em até 12x, com frete grátis para todo o Brasil."],
       ["Como funciona troca ou devolucao?", state.settings.content?.returns || "As regras ficam disponiveis na pagina de trocas e devolucoes."]
     ];
     els.faqList.innerHTML = faq.map(([question, answer]) => accordion(question, answer)).join("");
