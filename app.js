@@ -791,7 +791,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
 
   function renderFaq() {
     const faq = [
-      ["Qual o prazo de entrega?", "Logo apos a confirmacao do pagamento, o pedido e processado em ate 2 dias uteis. O envio geralmente varia entre 3 e 15 dias uteis."],
+      ["Qual o prazo de entrega?", "Após a confirmação do pagamento, seu pedido é processado em até 2 dias úteis. O tempo total para recebimento varia entre 3 e 15 dias úteis, dependendo da sua localidade, com frete grátis para todo o Brasil. Você acompanha tudo pelo rastreamento direto no site."],
       ["Como recebo o codigo de rastreio?", "As informacoes de rastreamento ficam disponiveis conforme o pedido avanca no processo logistico."],
       ["A compra e segura?", "A compra e finalizada em checkout externo oficial do produto, com os metodos de pagamento disponibilizados pela plataforma parceira."],
       ["Como funciona troca ou devolucao?", state.settings.content?.returns || "As regras ficam disponiveis na pagina de trocas e devolucoes."]
