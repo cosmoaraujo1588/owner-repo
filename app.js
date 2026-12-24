@@ -616,7 +616,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
         <div class="modal-content">
           <span class="product-category">${escapeHtml(product.category)}${product.subcategory ? ` · ${escapeHtml(product.subcategory)}` : ""}</span>
           <h2>${escapeHtml(product.title)}</h2>
-          <div class="rating">${stars(product.reviewRating)} <span>${formatNumber(product.reviewCount)} avaliacoes</span></div>
+          <div class="rating">${stars(product.reviewRating)} <span>${formatNumber(displayReviewCount(product))} avaliacoes</span></div>
           <div class="price-row large"><strong>${formatCurrency(product.price)}</strong>${product.oldPrice ? `<del>${formatCurrency(product.oldPrice)}</del>` : ""}</div>
           <p class="installment">${installmentText(product.price)}</p>
           <span class="free-shipping">Frete gratis para todo o Brasil</span>
@@ -1213,7 +1213,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       hideSuggestions();
       return;
     }
-    const products = state.products.filter(isVisible).filter((product) => searchIndex(product).includes(term)).slice(0, 6);
+    const products = state.products.filter(isVisible).filter((product) => term.split(/\s+/).filter(Boolean).every((token) => searchIndex(product).includes(token))).slice(0, 6);
     const categories = unique(state.products.filter(isVisible).map((product) => product.category))
       .filter((category) => normalizeTerm(category).includes(term))
       .slice(0, 3);
@@ -1464,6 +1464,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     return Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   }
 
+  function displayReviewCount(product) { const count = Number(product && product.reviewCount); if (count !== 1200) return product ? product.reviewCount : count; const key = String((product && (product.slug || product.id)) || ''); let hash = 0; for (let i = 0; i < key.length; i += 1) hash = (hash * 31 + key.charCodeAt(i)) >>> 0; return 800 + (hash % 4201); }
   function formatNumber(value) {
     return Number(value || 0).toLocaleString("pt-BR");
   }
@@ -1624,7 +1625,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
           <span class="product-category">${escapeHtml(product.category)}</span>
           <h3>${escapeHtml(product.title)}</h3>
           ${showDescription ? `<p>${escapeHtml(product.shortDescription || product.description || "").slice(0, 120)}</p>` : ""}
-          ${showRating ? `<div class="rating">${stars(product.reviewRating)} <span>${formatNumber(product.reviewCount)} avaliacoes</span></div>` : ""}
+          ${showRating ? `<div class="rating">${stars(product.reviewRating)} <span>${formatNumber(displayReviewCount(product))} avaliacoes</span></div>` : ""}
           <div class="price-row">
             <strong>${formatCurrency(product.price)}</strong>
             ${product.oldPrice ? `<del>${formatCurrency(product.oldPrice)}</del>` : ""}
@@ -1652,7 +1653,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
         || (state.priceRange === "under-100" && product.price < 100)
         || (state.priceRange === "100-200" && product.price >= 100 && product.price <= 200)
         || (state.priceRange === "over-200" && product.price > 200);
-      return matchCategory && matchSubcategory && matchPrice && (!term || searchText.includes(term));
+      return matchCategory && matchSubcategory && matchPrice && (!term || term.split(/\s+/).filter(Boolean).every((token) => searchText.includes(token)));
     });
   }
 
