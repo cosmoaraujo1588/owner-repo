@@ -205,7 +205,8 @@
 
   async function loadCatalog() {
     try {
-      const response = await fetch(`/api/catalog?t=${Date.now()}`, { cache: "no-store" });
+      const response = await fetch(`https://kairos-api-prod.cosmoaraujofirmino.workers.dev/api/catalog?t=${Date.now()}`, { cache: "no-store" }).catch(() => null)
+        .then((r) => (r && r.ok ? r : fetch(`/api/catalog?t=${Date.now()}`, { cache: "no-store" })));
       if (!response.ok) throw new Error("Catalog API unavailable");
       const catalog = await response.json();
       const apiProducts = sanitizeProducts(catalog.products || []);
