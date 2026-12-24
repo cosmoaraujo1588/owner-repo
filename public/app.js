@@ -914,7 +914,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
           </div>
           <p class="secure-note"><svg class="ic"><use href="#i-lock"/></svg>Você finaliza o pagamento na página segura da loja, com rastreamento do pedido.</p>
           ${accordion("Descricao completa", product.description)}
-          ${accordion("Entrega", "Logo apos o pagamento, o pedido sera processado em ate 2 dias uteis. O tempo total de envio geralmente varia entre 3 e 15 dias uteis, dependendo do fornecedor e da sua localidade.")}
+          ${accordion("Entrega", "Logo após o pagamento, o pedido será processado em até 2 dias úteis. O tempo total para recebimento do seu produto varia entre 3 e 15 dias úteis, dependendo da sua localidade. Você poderá acompanhar o seu pedido pelo rastreamento direto no site.")}
           ${accordion("Trocas e devolucoes", state.settings.content?.returns || "Consulte a politica de trocas e devolucoes da loja.")}
         </div>
       </article>
@@ -2113,7 +2113,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
   }
 
   function installmentText(price) {
-    return `Pix ou cartão em até 12x • Frete grátis`;
+    return `ou em até 12x no cartão`;
   }
 
   function trackPixel(event, payload) {
