@@ -645,7 +645,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
             <button class="secondary-button" type="button" data-modal-action="favorite" data-product-id="${escapeHtml(product.id)}">${favorite ? "Remover favorito" : "Favoritar"}</button>
           </div>
           ${accordion("Descricao completa", product.description)}
-          ${accordion("Entrega", "Logo apos o pagamento, o pedido sera processado em ate 2 dias uteis. O tempo total de envio geralmente varia entre 3 e 15 dias uteis, dependendo do fornecedor e da sua localidade.")}
+          ${accordion("Entrega", "Logo após o pagamento, o pedido será processado em até 2 dias úteis. O tempo total para recebimento do seu produto varia entre 3 e 15 dias úteis, dependendo da sua localidade. Você poderá acompanhar o seu pedido pelo rastreamento direto no site.")}
           ${accordion("Trocas e devolucoes", state.settings.content?.returns || "Consulte a politica de trocas e devolucoes da loja.")}
         </div>
       </article>
