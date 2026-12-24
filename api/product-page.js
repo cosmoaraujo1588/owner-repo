@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { getSupabase, cleanText, slugify } from "./_supabase.js";
+import { cleanText, slugify } from "./_supabase.js";
+const API = process.env.KAIROS_API_URL || "https://kairos-api-prod.cosmoaraujofirmino.workers.dev";
 
 const PUBLIC_SITE_URL = "https://www.kairosshopping.com.br";
 
@@ -76,17 +77,11 @@ export default async function handler(req, res) {
 
 /* Correcao 2026-12-23: o seed ganhou um IIFE (topo Mais vendidos) depois do array; usar lastIndexOf("]") capturava o fechamento desse script e o JSON.parse falhava, gerando 404. Parsear so o primeiro array, balanceando chaves e ignorando strings. */ function parseSeedProducts(seed) { const start = seed.indexOf("["); if (start < 0) return []; let depth = 0; let inString = false; let escaped = false; for (let i = start; i < seed.length; i += 1) { const ch = seed[i]; if (inString) { if (escaped) escaped = false; else if (ch.charCodeAt(0) === 92) escaped = true; else if (ch === '"') inString = false; continue; } if (ch === '"') inString = true; else if (ch === "[" || ch === "{") depth += 1; else if (ch === "]" || ch === "}") { depth -= 1; if (depth === 0) return JSON.parse(seed.slice(start, i + 1)); } } return []; } async function loadSeedText(req) { try { return await readFile(path.join(process.cwd(), "public/data/seed-products.js"), "utf8"); } catch { const host = req && req.headers && req.headers.host; const origins = [host ? `https://${host}` : null, PUBLIC_SITE_URL].filter(Boolean); for (const origin of origins) { try { const response = await fetch(`${origin}/data/seed-products.js`); if (response.ok) return await response.text(); } catch { /* tenta a proxima origem */ } } throw new Error("seed indisponivel"); } } async function findProduct(slug, req) {
   if (!slug) return null;
-  const supabase = getSupabase();
-  if (supabase) {
-    const { data, error } = await supabase
-      .from("products")
-      .select("id,title,category,subcategory,price,old_price,short_description,description,image_url,checkout_url,active")
-      .eq("active", true)
-      .limit(1000);
-    if (!error) {
-      const found = (data || []).find((product) => slugify(product.title || product.id) === slug || product.id === slug);
-      if (found) return found;
-    }
+  const response = await fetch(`${API}/api/catalog`, { cache: "no-store" }).catch(() => null);
+  if (response && response.ok) {
+    const catalog = await response.json().catch(() => ({}));
+    const found = (catalog.products || []).find((product) => slugify(product.title || product.id) === slug || product.id === slug);
+    if (found) return { ...found, old_price: found.oldPrice, short_description: found.shortDescription, image_url: found.image, checkout_url: found.checkoutUrl };
   }
   // Emergencia 2026-12-21: com o Supabase restrito, a pagina do produto usa
   // o catalogo reserva (seed) para nao retornar 404 nos links compartilhados.

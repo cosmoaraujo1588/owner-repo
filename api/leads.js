@@ -1,34 +1,24 @@
-import { getSupabase, isAdmin, sendJson, cleanText } from "./_supabase.js";
+// Troca D1: leads via Worker Cloudflare (mesma rota/formato de antes).
+import { isAdmin, sendJson } from "./_supabase.js";
+
+const API = process.env.KAIROS_API_URL || "https://kairos-api-prod.cosmoaraujofirmino.workers.dev";
 
 export default async function handler(req, res) {
-  if (req.method === "GET") return listLeads(req, res);
+  if (req.method === "GET") {
+    if (!isAdmin(req)) return sendJson(res, 401, { error: "Unauthorized" });
+    const response = await fetch(`${API}/api/leads`, {
+      headers: { "x-admin-token": process.env.KAIROS_API_ADMIN_TOKEN || "" }, cache: "no-store"
+    }).catch(() => null);
+    if (!response || !response.ok) return sendJson(res, 502, { error: "API indisponivel" });
+    return sendJson(res, 200, await response.json());
+  }
   if (req.method !== "POST") return sendJson(res, 405, { error: "Method not allowed" });
-  const supabase = getSupabase();
-  if (!supabase) return sendJson(res, 202, { ok: true, local: true });
   const body = await readBody(req);
-  const result = await supabase.from("leads").insert({
-    name: cleanText(body.name, 160),
-    whatsapp: cleanText(body.whatsapp, 80),
-    city: cleanText(body.city, 160),
-    source: cleanText(body.source || "site", 120),
-    session_id: cleanText(body.session_id, 160),
-    status: "novo"
-  });
-  if (result.error) return sendJson(res, 500, { error: result.error.message });
-  sendJson(res, 200, { ok: true });
-}
-
-async function listLeads(req, res) {
-  if (!isAdmin(req)) return sendJson(res, 401, { error: "Unauthorized" });
-  const supabase = getSupabase();
-  if (!supabase) return sendJson(res, 503, { error: "Supabase not configured" });
-  const { data, error } = await supabase
-    .from("leads")
-    .select("id,name,whatsapp,city,source,status,created_at")
-    .order("created_at", { ascending: false })
-    .limit(2000);
-  if (error) return sendJson(res, 500, { error: error.message });
-  sendJson(res, 200, { leads: data || [] });
+  const response = await fetch(`${API}/api/leads`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+  }).catch(() => null);
+  if (!response || !response.ok) return sendJson(res, 502, { error: "API indisponivel" });
+  return sendJson(res, 200, { ok: true });
 }
 
 function readBody(req) {
