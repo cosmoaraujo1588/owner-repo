@@ -2111,7 +2111,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
   }
 
   function installmentText(price) {
-    return `ou 3x de ${formatCurrency(Number(price || 0) / 3)} sem juros`;
+    return `ou em até 12x no cartão`;
   }
 
   function trackPixel(event, payload) {

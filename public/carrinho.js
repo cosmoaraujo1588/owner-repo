@@ -40,7 +40,7 @@
     list.innerHTML = items.map((product) => `
       <article class="cart-item">
         <div class="ci-photo"><img src="${escapeHtml(product.image || FALLBACK_IMAGE)}" alt="${escapeHtml(product.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}'"></div>
-        <div><span class="ci-cat">${escapeHtml(product.category || "Produto")}</span><h2>${escapeHtml(product.title)}</h2><strong>${currency(product.price)}</strong><p>ou 3x de ${currency(Number(product.price || 0) / 3)} sem juros</p><p>Frete grátis para todo o Brasil</p></div>
+        <div><span class="ci-cat">${escapeHtml(product.category || "Produto")}</span><h2>${escapeHtml(product.title)}</h2><strong>${currency(product.price)}</strong><p>ou em até 12x no cartão</p><p>Frete grátis para todo o Brasil</p></div>
         <div class="cart-actions"><button class="buy" type="button" data-buy="${escapeHtml(product.id)}">Comprar agora</button><button class="remove" type="button" data-share="${escapeHtml(product.id)}">Compartilhar</button><button class="remove" type="button" data-remove="${escapeHtml(product.id)}">Remover</button></div>
       </article>
     `).join("");
