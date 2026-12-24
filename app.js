@@ -1788,7 +1788,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
   }
 
   function installmentText(price) {
-    return `ou em até 12x no cartão`;
+    return `Pix ou cartão em até 12x • Frete grátis`;
   }
 
   function trackPixel(event, payload) {
