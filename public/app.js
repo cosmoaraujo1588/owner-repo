@@ -1003,7 +1003,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     }
     const image = product.image || "";
     const shareUrls = {
-      whatsapp: `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
+      whatsapp: `https://wa.me/5519997607078?text=${encodeURIComponent(`${text} ${url}`)}`,
       facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
       x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
       telegram: `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,
@@ -1304,10 +1304,10 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       tag: String(product.tag || ""),
       reviewRating: Number(product.reviewRating || product.rating || 4.8),
       reviewCount: Number(product.reviewCount || product.reviewsCount || 0),
-      visible: product.visible !== false && product.active !== false,
-      featured: product.featured !== false,
+      visible: toBool(product.visible, true) && toBool(product.active, true),
+      featured: toBool(product.featured, true),
       bestSeller: toBool(product.bestSeller),
-      flashOffer: Boolean(product.flashOffer) || Boolean(product.oldPrice),
+      flashOffer: toBool(product.flashOffer),
       order: Number(product.order || product.position || index),
       shortDescription: String(product.shortDescription || product.description || "").slice(0, 220),
       description: String(product.description || product.shortDescription || "")
@@ -1416,12 +1416,12 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     return `<details class="accordion-item"><summary>${escapeHtml(title)}</summary><p>${escapeHtml(text || "")}</p></details>`;
   }
 
-  function whatsappUrl(product) {
+  function toBool(v, fallback = false) { if (v === undefined || v === null) return fallback; if (typeof v === "string") { const s = v.trim().toLowerCase(); if (s === "true" || s === "1" || s === "sim") return true; if (s === "false" || s === "0" || s === "nao" || s === "não" || s === "") return false; } return Boolean(v); } function whatsappUrl(product) {
     let phone = String(state.settings.social?.whatsapp || "").replace(/\D/g, ""); if (!phone || phone === "5519000000000") phone = "5519997607078";
     const text = product
       ? `Ola, tenho interesse no produto: ${product.title} - ${productUrl(product)}`
       : state.settings.whatsappMessage || "Ola, vim pelo site da Kairos Shopping e gostaria de atendimento.";
-    return `https://wa.me/${phone || ""}?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   }
 
   function whatsappGroupUrl() {
