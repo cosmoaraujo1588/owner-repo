@@ -601,7 +601,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
             <span class="side-label">${label}</span>
             <h3>${escapeHtml(product.title)}</h3>
             <div class="price-row"><strong>${formatCurrency(product.price)}</strong>${discount ? `<span class="off">${discount}% OFF</span>` : ""}</div>
-            <span class="pc-ship">Frete grátis</span>
+            <span class="pc-ship">Frete grátis</span><span class="pc-ship">🔒 Pagamento seguro · Pix ou cartão</span>
           </div>
           <img src="${escapeHtml(product.image)}" alt="" loading="lazy" decoding="async">
         </a>`;
@@ -933,7 +933,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
   async function buyProduct(id) {
     const product = findProduct(id);
     if (!product) return;
-    await trackEvent("checkout_click", {
+    trackEvent("checkout_click", {
       product_id: product.id,
       product_name: product.title,
       category: product.category,
@@ -1003,7 +1003,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     }
     const image = product.image || "";
     const shareUrls = {
-      whatsapp: `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
+      whatsapp: `https://wa.me/5519997607078?text=${encodeURIComponent(`${text} ${url}`)}`,
       facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
       x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
       telegram: `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,
@@ -1304,10 +1304,10 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
       tag: String(product.tag || ""),
       reviewRating: Number(product.reviewRating || product.rating || 4.8),
       reviewCount: Number(product.reviewCount || product.reviewsCount || 0),
-      visible: product.visible !== false && product.active !== false,
-      featured: product.featured !== false,
-      bestSeller: Boolean(product.bestSeller),
-      flashOffer: Boolean(product.flashOffer) || Boolean(product.oldPrice),
+      visible: toBool(product.visible, true) && toBool(product.active, true),
+      featured: toBool(product.featured, true),
+      bestSeller: toBool(product.bestSeller),
+      flashOffer: toBool(product.flashOffer),
       order: Number(product.order || product.position || index),
       shortDescription: String(product.shortDescription || product.description || "").slice(0, 220),
       description: String(product.description || product.shortDescription || "")
@@ -1416,12 +1416,12 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
     return `<details class="accordion-item"><summary>${escapeHtml(title)}</summary><p>${escapeHtml(text || "")}</p></details>`;
   }
 
-  function whatsappUrl(product) {
-    const phone = String(state.settings.social?.whatsapp || "").replace(/\D/g, "");
+  function toBool(v, fallback = false) { if (v === undefined || v === null) return fallback; if (typeof v === "string") { const s = v.trim().toLowerCase(); if (s === "true" || s === "1" || s === "sim") return true; if (s === "false" || s === "0" || s === "nao" || s === "não" || s === "") return false; } return Boolean(v); } function whatsappUrl(product) {
+    let phone = String(state.settings.social?.whatsapp || "").replace(/\D/g, ""); if (!phone || phone === "5519000000000") phone = "5519997607078";
     const text = product
       ? `Ola, tenho interesse no produto: ${product.title} - ${productUrl(product)}`
       : state.settings.whatsappMessage || "Ola, vim pelo site da Kairos Shopping e gostaria de atendimento.";
-    return `https://wa.me/${phone || ""}?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   }
 
   function whatsappGroupUrl() {
@@ -1962,7 +1962,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
             ${product.oldPrice && discount ? `<del>${formatCurrency(product.oldPrice)}</del><span class="off">${discount}% OFF</span>` : ""}
           </div>
           <span class="installment">${installmentText(product.price)}</span>
-          <span class="pc-ship">Frete grátis</span>
+          <span class="pc-ship">Frete grátis</span><span class="pc-ship">🔒 Pagamento seguro · Pix ou cartão</span>
           <div class="pc-actions">
             <button type="button" class="btn btn-primary" data-action="buy" data-product-id="${id}">Comprar agora</button>
             <button type="button" class="btn-icon ${inCart ? "active" : ""}" data-action="cart" data-product-id="${id}" aria-label="${inCart ? "Remover da sacolinha" : "Adicionar à sacolinha"}" title="${inCart ? "Na sacolinha" : "Adicionar à sacolinha"}">${icon("bag")}</button>
