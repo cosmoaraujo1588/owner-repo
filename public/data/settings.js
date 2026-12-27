@@ -1,6 +1,6 @@
 window.KAIROS_DEFAULT_SETTINGS = {
   storeName: "Kairos Shopping",
-  storeEmail: "kairossshopping@gmail.com",
+  storeEmail: "kairosshopping.com.br@gmail.com",
   siteUrl: "https://www.kairosshopping.com.br",
   logoUrl: "./assets/logo-kairos-oficial.png",
   bannerUrl: "./assets/banner-principal-kairos.jpg",
@@ -58,7 +58,7 @@ window.KAIROS_DEFAULT_SETTINGS = {
     privacy: "Respeitamos a privacidade dos clientes. Dados enviados pelo site sao usados para atendimento, comunicacao solicitada e melhoria da experiencia.",
     terms: "Os produtos podem ser vendidos por plataformas parceiras externas. Cada botao Comprar Agora direciona para o checkout oficial configurado no produto.",
     returns: "Solicitacoes de troca, devolucao ou suporte devem seguir as regras da plataforma responsavel pelo checkout do produto. A Kairos Shopping auxilia o cliente com orientacoes.",
-    contact: "Atendimento pelo e-mail kairossshopping@gmail.com e canais sociais cadastrados na loja."
+    contact: "Atendimento pelo e-mail kairosshopping.com.br@gmail.com e canais sociais cadastrados na loja."
   },
   reviews: [
     {

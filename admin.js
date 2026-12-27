@@ -1510,7 +1510,7 @@
     return {
       ...(settings || {}),
       storeName: settings?.storeName || "Kairos Shopping",
-      storeEmail: settings?.storeEmail || "kairossshopping@gmail.com",
+      storeEmail: settings?.storeEmail || "kairosshopping.com.br@gmail.com",
       whatsappGroupUrl: settings?.whatsappGroupUrl || settings?.social?.whatsappGroupUrl || DEFAULT_WHATSAPP_GROUP_URL,
       promoBar: settings?.promoBar || { enabled: true, text: "Frete gratis para todo o Brasil", backgroundColor: "#ff6b00", textColor: "#111827", speedSeconds: 22 },
       conversion: {
