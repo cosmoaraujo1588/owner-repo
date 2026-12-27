@@ -741,9 +741,25 @@ img { max-width: 100%; display: block; }
 }
 
 .social-links a {
-  padding: 8px 10px;
-  border-radius: var(--radius);
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.social-links a:hover {
+  background: #f97316;
+  transform: translateY(-2px);
+}
+
+.social-links a svg {
+  width: 20px;
+  height: 20px;
 }
 
 .product-modal[hidden],

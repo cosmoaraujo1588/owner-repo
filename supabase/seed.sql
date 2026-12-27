@@ -1,5 +1,5 @@
 -- Seed Kairos Shopping: produtos limpos, sem imagens antigas quebradas.
-insert into public.settings (key, value) values ('store', '{"storeName":"Kairos Shopping","storeEmail":"kairossshopping@gmail.com","logoUrl":"./assets/logo-kairos-oficial.png","bannerUrl":"./assets/banner-principal-kairos.jpg","trackingUrl":"https://app.kaiross.com.br/rastreio"}'::jsonb) on conflict (key) do update set value = excluded.value, updated_at = now();
+insert into public.settings (key, value) values ('store', '{"storeName":"Kairos Shopping","storeEmail":"kairosshopping.com.br@gmail.com","logoUrl":"./assets/logo-kairos-oficial.png","bannerUrl":"./assets/banner-principal-kairos.jpg","trackingUrl":"https://app.kaiross.com.br/rastreio"}'::jsonb) on conflict (key) do update set value = excluded.value, updated_at = now();
 
 insert into public.categories (id, name, active, display_order) values ('eletronicos', 'Eletrônicos', true, 0) on conflict (id) do update set name = excluded.name, active = true, display_order = excluded.display_order, updated_at = now();
 insert into public.categories (id, name, active, display_order) values ('roupas', 'Roupas', true, 1) on conflict (id) do update set name = excluded.name, active = true, display_order = excluded.display_order, updated_at = now();

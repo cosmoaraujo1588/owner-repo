@@ -1048,7 +1048,7 @@ state.products = apiProducts.some((product) => product.visible !== false && prod
   function normalizeSettings(settings) {
     return {
       storeName: settings.storeName || "Kairos Shopping",
-      storeEmail: settings.storeEmail || "kairossshopping@gmail.com",
+      storeEmail: settings.storeEmail || "kairosshopping.com.br@gmail.com",
       siteUrl: settings.siteUrl || "",
       whatsappGroupUrl: settings.whatsappGroupUrl || settings.social?.whatsappGroupUrl || WHATSAPP_GROUP_URL,
       logoUrl: settings.logoUrl || "./assets/logo-kairos-oficial.png",

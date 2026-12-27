@@ -1,6 +1,6 @@
 window.KAIROS_DEFAULT_SETTINGS = {
   storeName: "Kairos Shopping",
-  storeEmail: "kairossshopping@gmail.com",
+  storeEmail: "kairosshopping.com.br@gmail.com",
   siteUrl: "https://www.kairosshopping.com.br",
   logoUrl: "./assets/logo-kairos-oficial.png",
   bannerUrl: "./assets/banner-principal-kairos.jpg",
